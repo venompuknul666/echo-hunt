@@ -5,8 +5,7 @@ const RADIUS := 90.0
 const SENS := [0.002, 0.004, 0.007]
 
 var player: CharacterBody3D
-var lamp: Light3D
-var use_point := Vector3(0, 0, 1) # floor position of the lamp USE toggles
+var _prompt := Label.new()
 var _stick_id := -1
 var _look_id := -1
 var _origin := Vector2.ZERO
@@ -35,9 +34,16 @@ func _ready() -> void:
 		add_child(b)
 		_buttons[n] = b
 		_labels[n] = text
+	_prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_prompt.position.y += 70
+	_prompt.add_theme_font_size_override("font_size", 28)
+	add_child(_prompt)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 	_refresh()
+
+func _process(_delta: float) -> void:
+	_prompt.text = "USE: " + player.target.get_prompt() if player.target else ""
 
 func _layout() -> void:
 	var view := get_viewport().get_visible_rect().size
@@ -103,9 +109,7 @@ func _action(n: String) -> void:
 				player.sprinting = not player.sprinting
 		"CROUCH": player.toggle_crouch()
 		"TORCH": player.toggle_torch()
-		"USE": # test interaction: floor lamp, only when near it
-			if player.position.distance_to(use_point) < 2.5:
-				lamp.visible = not lamp.visible
+		"USE": player.use()
 		"SENS":
 			_sens = (_sens + 1) % SENS.size()
 			player.sensitivity = SENS[_sens]
