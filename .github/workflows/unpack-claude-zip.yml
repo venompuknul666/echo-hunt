@@ -18,11 +18,10 @@ jobs:
       - name: Integrate project files
         run: |
           set -e
-          mkdir -p /tmp/claude
+          mkdir -p /tmp/claude scenes/levels scripts/levels
           unzip -q .tmp/claude-result.zip -d /tmp/claude
           cp /tmp/claude/echo-hunt/scenes/levels/abandoned_house.tscn scenes/levels/
           cp /tmp/claude/echo-hunt/scenes/main/main.tscn scenes/main/
-          mkdir -p scripts/levels
           cp /tmp/claude/echo-hunt/scripts/levels/*.gd scripts/levels/
           cp /tmp/claude/echo-hunt/scripts/ui/touch_controls.gd scripts/ui/
           cp /tmp/claude/echo-hunt/scripts/player/player.gd scripts/player/
