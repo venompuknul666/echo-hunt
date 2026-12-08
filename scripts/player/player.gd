@@ -3,10 +3,12 @@ extends CharacterBody3D
 const WALK := 2.6
 const RUN := 4.4
 const CROUCH := 1.3
+const USE_DISTANCE := 2.0
 
 var move_input := Vector2.ZERO
 var sprinting := false
 var crouching := false
+var target: Node
 var sensitivity := 0.004
 var _head := Camera3D.new()
 var _torch := SpotLight3D.new()
@@ -28,6 +30,10 @@ func _ready() -> void:
 func look(delta_px: Vector2) -> void:
 	rotate_y(-delta_px.x * sensitivity)
 	_head.rotation.x = clampf(_head.rotation.x - delta_px.y * sensitivity, -1.4, 1.4)
+
+func use() -> void:
+	if target:
+		target.interact(self)
 
 func toggle_torch() -> void:
 	_torch.visible = not _torch.visible
@@ -56,3 +62,8 @@ func _physics_process(delta: float) -> void:
 	velocity.y = 0.0 if is_on_floor() else velocity.y - 9.8 * delta
 	move_and_slide()
 	_head.position.y = lerpf(_head.position.y, 0.95 if crouching else 1.65, minf(delta * 10.0, 1.0))
+	var from := _head.global_position
+	var query := PhysicsRayQueryParameters3D.create(from, from - _head.global_basis.z * USE_DISTANCE)
+	query.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	target = hit.collider if hit and hit.collider.is_in_group("interactable") else null
