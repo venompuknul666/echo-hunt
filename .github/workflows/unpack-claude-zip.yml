@@ -1,0 +1,84 @@
+name: Integrate Claude ZIP and build APK
+on:
+  push:
+    paths:
+      - ".tmp/claude-result.zip"
+      - ".github/workflows/unpack-claude-zip.yml"
+permissions:
+  contents: write
+env:
+  V: 4.7.2
+jobs:
+  integrate-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Integrate project files
+        run: |
+          set -e
+          mkdir -p /tmp/claude
+          unzip -q .tmp/claude-result.zip -d /tmp/claude
+          cp /tmp/claude/echo-hunt/scenes/levels/abandoned_house.tscn scenes/levels/
+          cp /tmp/claude/echo-hunt/scenes/main/main.tscn scenes/main/
+          mkdir -p scripts/levels
+          cp /tmp/claude/echo-hunt/scripts/levels/*.gd scripts/levels/
+          cp /tmp/claude/echo-hunt/scripts/ui/touch_controls.gd scripts/ui/
+          cp /tmp/claude/echo-hunt/scripts/player/player.gd scripts/player/
+          cp /tmp/claude/echo-hunt/scripts/core/main.gd scripts/core/
+          cp /tmp/claude/echo-hunt/project.godot project.godot
+          sed -i -E 's#window/handheld/orientation=[0-9]+#window/handheld/orientation=0#' project.godot
+          rm -f .tmp/claude-result.zip .github/workflows/unpack-claude-zip.yml
+          rmdir .tmp 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Integrate abandoned house graybox"
+          git push
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - name: Install Android SDK packages
+        run: |
+          SM=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
+          yes | $SM --licenses > /dev/null
+          $SM "platform-tools" "build-tools;35.0.1" "platforms;android-35" "cmdline-tools;latest" "cmake;3.10.2.4988404" "ndk;28.1.13356709"
+      - name: Install Godot and templates
+        run: |
+          U=https://github.com/godotengine/godot-builds/releases/download/$V-stable
+          wget -q $U/Godot_v$V-stable_linux.x86_64.zip $U/Godot_v$V-stable_export_templates.tpz
+          unzip -q Godot_v$V-stable_linux.x86_64.zip -d $HOME/godot
+          echo "GODOT=$HOME/godot/Godot_v$V-stable_linux.x86_64" >> $GITHUB_ENV
+          T=$HOME/.local/share/godot/export_templates/$V.stable
+          mkdir -p $T && unzip -q -j Godot_v$V-stable_export_templates.tpz -d $T
+      - name: Validate
+        run: |
+          set -o pipefail
+          $GODOT --headless --import 2>&1 | tee check.log
+          $GODOT --headless --quit-after 120 2>&1 | tee -a check.log
+          ! grep -E "SCRIPT ERROR|Parse Error" check.log
+      - name: Write editor settings
+        run: |
+          keytool -genkeypair -keystore $HOME/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -validity 10000 -dname "CN=Debug"
+          mkdir -p $HOME/.config/godot
+          cat > $HOME/.config/godot/editor_settings-4.7.tres <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$HOME/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+      - name: Export APK
+        run: |
+          set -o pipefail
+          CFG=$HOME/.config/godot/editor_settings-4.7.tres
+          test -d "$ANDROID_HOME/platform-tools" && test -x "$JAVA_HOME/bin/java"
+          mkdir -p build
+          $GODOT --headless --verbose --export-debug Android build/echo-hunt.apk 2>&1 | tee export.log || { grep android_ $CFG; grep java_ $CFG; exit 1; }
+          grep -E "android_sdk_path|java_sdk_path" $CFG
+          test -s build/echo-hunt.apk
+          $ANDROID_HOME/build-tools/35.0.1/apksigner verify build/echo-hunt.apk
+      - uses: actions/upload-artifact@v4
+        with: {name: echo-hunt-debug-apk, path: build/echo-hunt.apk}
