@@ -13,6 +13,7 @@ extends Node3D
 # z=12 +--------+-----------------------+
 
 const LevelBuilder := preload("res://scripts/levels/level_builder.gd")
+const Door := preload("res://scripts/world/door.gd")
 
 const DOOR_W := 1.1
 const LIGHT_Y := 2.45
@@ -48,6 +49,7 @@ func _ready() -> void:
 	_build_bedroom()
 	_build_corridor()
 	_build_decor()
+	_build_doors()
 	_b.finish()
 	_build_lights()
 
@@ -333,6 +335,17 @@ func _build_corridor() -> void:
 	_b.vis(Vector3(5.0, 0.036, 6.1), Vector3(0.5, 0.01, 0.35), Color(0.12, 0.15, 0.14), Vector3(0, 30, 0))
 	# Peeling strip on the wall
 	_b.vis(Vector3(10.0, 1.6, 6.89), Vector3(0.5, 1.4, 0.02), Color(0.26, 0.24, 0.2), Vector3(0, 0, 4))
+
+## Hinge position, closed yaw (deg) and opening angle (deg); doors swing into rooms.
+func _build_doors() -> void:
+	for d in [[Vector3(1.99, 0, 5), 0, 90], [Vector3(6.49, 0, 5), 0, 90], [Vector3(10.99, 0, 5), 0, 90],
+			[Vector3(1.49, 0, 7), 0, -90], [Vector3(8.49, 0, 7), 0, -90], [Vector3(4, 0, 8.99), -90, -90]]:
+		var door := Door.new()
+		door.position = d[0]
+		door.rotation.y = deg_to_rad(d[1])
+		door.width = DOOR_W - 0.1
+		door.open_angle = d[2]
+		add_child(door)
 
 ## Flat, non-colliding clutter and stains. They never block the player.
 func _build_decor() -> void:
