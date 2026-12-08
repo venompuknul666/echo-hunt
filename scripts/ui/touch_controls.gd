@@ -6,6 +6,7 @@ const SENS := [0.002, 0.004, 0.007]
 
 var player: CharacterBody3D
 var lamp: Light3D
+var use_point := Vector3(0, 0, 1) # floor position of the lamp USE toggles
 var _stick_id := -1
 var _look_id := -1
 var _origin := Vector2.ZERO
@@ -102,8 +103,8 @@ func _action(n: String) -> void:
 				player.sprinting = not player.sprinting
 		"CROUCH": player.toggle_crouch()
 		"TORCH": player.toggle_torch()
-		"USE": # test interaction: room lamp, only when near it
-			if player.position.distance_to(Vector3(0, 0, 1)) < 2.5:
+		"USE": # test interaction: floor lamp, only when near it
+			if player.position.distance_to(use_point) < 2.5:
 				lamp.visible = not lamp.visible
 		"SENS":
 			_sens = (_sens + 1) % SENS.size()
