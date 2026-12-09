@@ -14,7 +14,7 @@ var _buttons := {} # name -> Panel (background and hit area)
 var _labels := {} # name -> Label (text)
 
 func _ready() -> void:
-	for n in ["RUN", "CROUCH", "EQUIP", "DROP", "USE", "SENS", "SLOT1", "SLOT2", "SLOT3"]:
+	for n in ["RUN", "CROUCH", "EQUIP", "DROP", "USE", "PICKUP", "SENS", "SLOT1", "SLOT2", "SLOT3"]:
 		var b := Panel.new()
 		b.size = Vector2(110, 70) if n.begins_with("SLOT") else Vector2(140, 100)
 		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -43,8 +43,17 @@ func _ready() -> void:
 	_refresh()
 
 func _process(_delta: float) -> void:
-	_prompt.text = player.notice if player.notice != "" else ("USE: " + player.target.get_prompt() if player.target else "")
+	_prompt.text = _prompt_text()
 	_refresh()
+
+func _prompt_text() -> String:
+	if player.notice != "":
+		return player.notice
+	if player.hidden_in:
+		return "USE: " + player.hidden_in.get_prompt()
+	if player.target:
+		return "USE: " + player.target.get_prompt()
+	return "PICK UP: " + player.pickable.get_prompt() if player.pickable else ""
 
 func _layout() -> void:
 	var view := get_viewport().get_visible_rect().size
@@ -58,6 +67,7 @@ func _layout() -> void:
 	_buttons["RUN"].position = e - Vector2(170, 130)
 	_buttons["CROUCH"].position = e - Vector2(330, 130)
 	_buttons["EQUIP"].position = e - Vector2(170, 250)
+	_buttons["PICKUP"].position = e - Vector2(490, 250)
 	_buttons["DROP"].position = e - Vector2(490, 130)
 	for i in 3:
 		_buttons["SLOT%d" % (i + 1)].position = Vector2(area.get_center().x - 175 + i * 120, area.position.y + 20)
@@ -68,6 +78,8 @@ func _refresh() -> void:
 	_labels["RUN"].text = "RUN: ON" if player.sprinting else "RUN: OFF"
 	_buttons["RUN"].modulate = Color.YELLOW if player.sprinting else Color.WHITE
 	_labels["CROUCH"].text = "STAND" if player.crouching else "CROUCH"
+	_labels["PICKUP"].text = "PICK UP"
+	_buttons["PICKUP"].modulate = Color.WHITE if player.pickable else Color(1, 1, 1, 0.35)
 	_labels["SENS"].text = "SENS %d" % (_sens + 1)
 	for i in 3:
 		var n := "SLOT%d" % (i + 1)
@@ -119,6 +131,7 @@ func _action(n: String) -> void:
 		"CROUCH": player.toggle_crouch()
 		"EQUIP": player.use_equipment()
 		"DROP": player.drop()
+		"PICKUP": player.take()
 		"USE": player.use()
 		"SLOT1", "SLOT2", "SLOT3": player.select(n.right(1).to_int() - 1)
 		"SENS":

@@ -1,11 +1,11 @@
 extends RigidBody3D
 class_name Item
-const LABELS := {"flashlight": "flashlight"}
+const LABELS := {"flashlight": "Flashlight"}
 @export var kind := "flashlight"
 var taken := false
 
 func _ready() -> void:
-	add_to_group("interactable")
+	add_to_group("pickable")
 	collision_layer = 2
 	collision_mask = 1
 	_add_box(Vector3(0.05, 0.05, 0.2), Vector3.ZERO, Color(0.15, 0.15, 0.17), 0.0)
@@ -34,7 +34,7 @@ func _add_box(size: Vector3, pos: Vector3, color: Color, emission: float) -> voi
 	add_child(mi)
 
 func get_prompt() -> String:
-	return "Pick up " + LABELS.get(kind, kind)
+	return LABELS.get(kind, kind)
 
 func interact(by: Node) -> void:
 	if not taken and by.pick_up({"kind": kind}):

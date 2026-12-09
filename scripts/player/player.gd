@@ -10,6 +10,8 @@ var move_input := Vector2.ZERO
 var sprinting := false
 var crouching := false
 var target: Node
+var pickable: Node
+var hidden_in: Node
 var inventory: Array[Dictionary] = []
 var selected := 0
 var notice := ""
@@ -38,8 +40,44 @@ func look(delta_px: Vector2) -> void:
 	_head.rotation.x = clampf(_head.rotation.x - delta_px.y * sensitivity, -1.4, 1.4)
 
 func use() -> void:
-	if target:
+	if hidden_in:
+		hidden_in.interact(self)
+	elif target:
 		target.interact(self)
+
+func take() -> void:
+	if pickable and not hidden_in:
+		pickable.interact(self)
+
+func hide_in(spot: Node) -> void:
+	hidden_in = spot
+	_col.disabled = true
+	velocity = Vector3.ZERO
+	move_input = Vector2.ZERO
+	sprinting = false
+	if crouching:
+		crouching = false
+		_set_height(1.8)
+	global_position = spot.global_position + Vector3(0, 0.05, 0)
+	rotation.y = spot.look_yaw()
+	_head.rotation.x = 0.0
+	_update_torch()
+
+func can_stand_at(pos: Vector3) -> bool:
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = _capsule
+	query.transform = Transform3D(Basis(), pos + Vector3(0, _col.position.y, 0))
+	query.collision_mask = collision_mask
+	query.exclude = [get_rid()]
+	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+func leave_hiding(pos: Vector3) -> void:
+	global_position = pos
+	velocity = Vector3.ZERO
+	move_input = Vector2.ZERO
+	hidden_in = null
+	_col.disabled = false
+	_update_torch()
 
 func say(text: String) -> void:
 	notice = text
@@ -59,12 +97,12 @@ func select(i: int) -> void:
 		_update_torch()
 
 func use_equipment() -> void:
-	if selected < inventory.size() and inventory[selected].kind == "flashlight":
+	if not hidden_in and selected < inventory.size() and inventory[selected].kind == "flashlight":
 		inventory[selected].on = not inventory[selected].get("on", false)
 		_update_torch()
 
 func drop() -> void:
-	if selected >= inventory.size():
+	if hidden_in or selected >= inventory.size():
 		return
 	var data: Dictionary = inventory.pop_at(selected)
 	selected = clampi(selected, 0, maxi(inventory.size() - 1, 0))
@@ -84,7 +122,7 @@ func drop() -> void:
 	item.rotation.y = rotation.y
 
 func _update_torch() -> void:
-	_torch.visible = selected < inventory.size() and inventory[selected].kind == "flashlight" and inventory[selected].get("on", false)
+	_torch.visible = not hidden_in and selected < inventory.size() and inventory[selected].kind == "flashlight" and inventory[selected].get("on", false)
 
 func toggle_crouch() -> void:
 	if crouching and test_move(global_transform, Vector3.UP * 0.7):
@@ -103,12 +141,15 @@ func _physics_process(delta: float) -> void:
 		float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
 		float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
 	var input := (move_input + keys).limit_length(1.0)
-	var speed := CROUCH if crouching else (RUN if sprinting else WALK)
-	var dir := transform.basis * Vector3(input.x, 0, input.y)
-	velocity.x = dir.x * speed
-	velocity.z = dir.z * speed
-	velocity.y = 0.0 if is_on_floor() else velocity.y - 9.8 * delta
-	move_and_slide()
+	if hidden_in:
+		velocity = Vector3.ZERO
+	else:
+		var speed := CROUCH if crouching else (RUN if sprinting else WALK)
+		var dir := transform.basis * Vector3(input.x, 0, input.y)
+		velocity.x = dir.x * speed
+		velocity.z = dir.z * speed
+		velocity.y = 0.0 if is_on_floor() else velocity.y - 9.8 * delta
+		move_and_slide()
 	_head.position.y = lerpf(_head.position.y, 0.95 if crouching else 1.65, minf(delta * 10.0, 1.0))
 	_notice_time -= delta
 	if _notice_time <= 0.0:
@@ -117,4 +158,10 @@ func _physics_process(delta: float) -> void:
 	var query := PhysicsRayQueryParameters3D.create(from, from - _head.global_basis.z * USE_DISTANCE)
 	query.exclude = [get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	target = hit.collider if hit and hit.collider.is_in_group("interactable") else null
+	target = null
+	pickable = null
+	if hit and not hidden_in:
+		if hit.collider.is_in_group("interactable"):
+			target = hit.collider
+		elif hit.collider.is_in_group("pickable"):
+			pickable = hit.collider

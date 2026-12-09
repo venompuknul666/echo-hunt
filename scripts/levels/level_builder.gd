@@ -54,8 +54,9 @@ func box(center: Vector3, size: Vector3, color: Color) -> void:
 
 # ----------------------------------------------------------------- furniture
 
-func new_furniture(node_name: String, pos: Vector3, yaw_deg := 0.0) -> StaticBody3D:
-	var f := StaticBody3D.new()
+func new_furniture(node_name: String, pos: Vector3, yaw_deg := 0.0,
+		body: StaticBody3D = null) -> StaticBody3D:
+	var f := body if body else StaticBody3D.new()
 	f.name = node_name
 	f.position = pos
 	f.rotation.y = deg_to_rad(yaw_deg)

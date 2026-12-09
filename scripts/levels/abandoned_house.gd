@@ -16,6 +16,7 @@ const LevelBuilder := preload("res://scripts/levels/level_builder.gd")
 const Door := preload("res://scripts/world/door.gd")
 const Item := preload("res://scripts/world/item.gd")
 const LightSwitch := preload("res://scripts/world/light_switch.gd")
+const HidingSpot := preload("res://scripts/world/hiding_spot.gd")
 const FLOOR_LAMP := Vector3(4.6, 0.0, 11.4)
 
 const DOOR_W := 1.1
@@ -318,8 +319,12 @@ func _build_bedroom() -> void:
 	_b.part(bed, Vector3(0, 0.6, -1.05), Vector3(1.6, 1.0, 0.1), Color(0.17, 0.12, 0.08))          # headboard
 	var ns: StaticBody3D = _b.new_furniture("Nightstand", Vector3(11.4, 0, 0.4))
 	_b.part(ns, Vector3(0, 0.25, 0), Vector3(0.45, 0.5, 0.45), Color(0.19, 0.13, 0.09))
-	var wd: StaticBody3D = _b.new_furniture("Wardrobe", Vector3(9.4, 0, 3.2))
-	_b.part(wd, Vector3(0, 1.05, 0), Vector3(0.6, 2.1, 1.2), Color(0.18, 0.12, 0.08))
+	var wd: StaticBody3D = _b.new_furniture("Wardrobe", Vector3(9.4, 0, 3.2), 0.0, HidingSpot.new())
+	_b.part(wd, Vector3(0, 1.05, 0), Vector3(0.6, 2.1, 1.2), Color(0.18, 0.12, 0.08), false)
+	_b.solid(Vector3(-0.27, 1.05, 0), Vector3(0.06, 2.1, 1.2), Vector3.ZERO, wd)
+	for side in [-1.0, 1.0]:
+		_b.solid(Vector3(0, 1.05, side * 0.57), Vector3(0.6, 2.1, 0.06), Vector3.ZERO, wd)
+	_b.solid(Vector3(0.32, 1.05, 0), Vector3(0.05, 2.1, 1.2), Vector3.ZERO, wd)
 	_b.part(wd, Vector3(0.305, 1.0, 0), Vector3(0.01, 1.9, 0.02), Color.BLACK, false)
 	_b.part(wd, Vector3(0.31, 1.0, 0.12), Vector3(0.02, 0.15, 0.03), Color(0.3, 0.25, 0.12), false)
 	var dr: StaticBody3D = _b.new_furniture("Dresser", Vector3(13.65, 0, 3.4))
