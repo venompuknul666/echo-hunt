@@ -4,11 +4,16 @@ const WALK := 2.6
 const RUN := 4.4
 const CROUCH := 1.3
 const USE_DISTANCE := 2.0
+const MAX_SLOTS := 3
 
 var move_input := Vector2.ZERO
 var sprinting := false
 var crouching := false
 var target: Node
+var inventory: Array[Dictionary] = []
+var selected := 0
+var notice := ""
+var _notice_time := 0.0
 var sensitivity := 0.004
 var _head := Camera3D.new()
 var _torch := SpotLight3D.new()
@@ -25,6 +30,7 @@ func _ready() -> void:
 	_torch.spot_range = 12.0
 	_torch.spot_angle = 28.0
 	_torch.light_energy = 2.0
+	_torch.visible = false
 	_head.add_child(_torch)
 
 func look(delta_px: Vector2) -> void:
@@ -35,8 +41,50 @@ func use() -> void:
 	if target:
 		target.interact(self)
 
-func toggle_torch() -> void:
-	_torch.visible = not _torch.visible
+func say(text: String) -> void:
+	notice = text
+	_notice_time = 1.5
+
+func pick_up(data: Dictionary) -> bool:
+	if inventory.size() >= MAX_SLOTS:
+		say("Inventory full")
+		return false
+	inventory.append(data)
+	_update_torch()
+	return true
+
+func select(i: int) -> void:
+	if i < inventory.size():
+		selected = i
+		_update_torch()
+
+func use_equipment() -> void:
+	if selected < inventory.size() and inventory[selected].kind == "flashlight":
+		inventory[selected].on = not inventory[selected].get("on", false)
+		_update_torch()
+
+func drop() -> void:
+	if selected >= inventory.size():
+		return
+	var data: Dictionary = inventory.pop_at(selected)
+	selected = clampi(selected, 0, maxi(inventory.size() - 1, 0))
+	_update_torch()
+	var fwd := -global_basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+	var from := _head.global_position
+	var query := PhysicsRayQueryParameters3D.create(from, from + fwd * 0.9)
+	query.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	var dist := maxf(from.distance_to(hit.position) - 0.25, 0.45) if hit else 0.8
+	var item: Item = Item.new()
+	item.kind = data.kind
+	get_parent().add_child(item)
+	item.global_position = Vector3(from.x, 1.0, from.z) + fwd * dist
+	item.rotation.y = rotation.y
+
+func _update_torch() -> void:
+	_torch.visible = selected < inventory.size() and inventory[selected].kind == "flashlight" and inventory[selected].get("on", false)
 
 func toggle_crouch() -> void:
 	if crouching and test_move(global_transform, Vector3.UP * 0.7):
@@ -62,6 +110,9 @@ func _physics_process(delta: float) -> void:
 	velocity.y = 0.0 if is_on_floor() else velocity.y - 9.8 * delta
 	move_and_slide()
 	_head.position.y = lerpf(_head.position.y, 0.95 if crouching else 1.65, minf(delta * 10.0, 1.0))
+	_notice_time -= delta
+	if _notice_time <= 0.0:
+		notice = ""
 	var from := _head.global_position
 	var query := PhysicsRayQueryParameters3D.create(from, from - _head.global_basis.z * USE_DISTANCE)
 	query.exclude = [get_rid()]
