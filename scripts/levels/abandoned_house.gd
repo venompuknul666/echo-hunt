@@ -14,6 +14,9 @@ extends Node3D
 
 const LevelBuilder := preload("res://scripts/levels/level_builder.gd")
 const Door := preload("res://scripts/world/door.gd")
+const Item := preload("res://scripts/world/item.gd")
+const LightSwitch := preload("res://scripts/world/light_switch.gd")
+const FLOOR_LAMP := Vector3(4.6, 0.0, 11.4)
 
 const DOOR_W := 1.1
 const LIGHT_Y := 2.45
@@ -26,10 +29,6 @@ const CORRIDOR := Rect2(0, 5, 14, 2)
 const HALL := Rect2(0, 7, 4, 5)
 const LIVING := Rect2(4, 7, 10, 5)
 const HOUSE := Rect2(0, 0, 14, 12)
-
-## The floor lamp the USE button toggles, and where it stands (floor level).
-var use_lamp: OmniLight3D
-var use_lamp_point := Vector3(4.6, 0.0, 11.4)
 
 var _b
 var _rng := RandomNumberGenerator.new()
@@ -52,6 +51,8 @@ func _ready() -> void:
 	_build_doors()
 	_b.finish()
 	_build_lights()
+	_build_switches()
+	_build_items()
 
 func get_spawn_position() -> Vector3:
 	return $PlayerSpawn.position
@@ -252,8 +253,8 @@ func _build_living() -> void:
 	_chair(Vector3(11.6, 0, 9.35), 180.0)
 	_chair(Vector3(10.7, 0, 8.5), 90.0)
 	_fallen_chair(Vector3(12.9, 0, 8.7), -50.0)
-	# Floor lamp (USE target)
-	var l: StaticBody3D = _b.new_furniture("FloorLamp", use_lamp_point)
+	# Floor lamp (decoration)
+	var l: StaticBody3D = _b.new_furniture("FloorLamp", FLOOR_LAMP)
 	_b.part(l, Vector3(0, 0.03, 0), Vector3(0.3, 0.06, 0.3), Color(0.12, 0.09, 0.06))
 	_b.part(l, Vector3(0, 0.8, 0), Vector3(0.05, 1.6, 0.05), Color(0.12, 0.09, 0.06))
 	_b.part(l, Vector3(0, 1.62, 0), Vector3(0.34, 0.28, 0.34), Color(0.55, 0.45, 0.25), false, Vector3.ZERO, 0.6)
@@ -394,5 +395,23 @@ func _build_lights() -> void:
 	_omni("CorridorLightE", Vector3(11.0, LIGHT_Y, 6.0), Color(0.9, 0.85, 0.6), 0.45, 3.0)
 	_omni("KitchenLight", Vector3(2.8, LIGHT_Y, 2.5), Color(0.7, 0.9, 0.75), 0.45, 3.6)
 	_omni("BedroomLight", Vector3(11.5, LIGHT_Y, 2.5), Color(0.6, 0.65, 1.0), 0.3, 3.4)
-	use_lamp = _omni("FloorLampLight", Vector3(4.6, 1.7, 11.4), Color(1.0, 0.75, 0.4), 0.9, 4.2)
+	_omni("FloorLampLight", Vector3(4.6, 1.7, 11.4), Color(1.0, 0.75, 0.4), 0.9, 4.2)
 	# Bathroom and the east half of the living room stay dark: use the torch.
+
+## Light name, position on the wall face, yaw (deg) so local +Z faces into the room.
+func _build_switches() -> void:
+	for d in [["HallLight", Vector3(2.9, 1.2, 7.1), 0], ["CorridorLightW", Vector3(3.6, 1.2, 5.1), 0],
+			["CorridorLightE", Vector3(10.4, 1.2, 5.1), 0], ["KitchenLight", Vector3(4.3, 1.2, 4.9), 180],
+			["BedroomLight", Vector3(12.4, 1.2, 4.9), 180]]:
+		var sw := LightSwitch.new()
+		sw.name = d[0] + "Switch"
+		sw.light = get_node(d[0])
+		sw.position = d[1]
+		sw.rotation.y = deg_to_rad(d[2])
+		add_child(sw)
+
+func _build_items() -> void:
+	var torch := Item.new()
+	torch.position = Vector3(0.38, 1.04, 10.6)
+	torch.rotation.y = deg_to_rad(80)
+	add_child(torch)
