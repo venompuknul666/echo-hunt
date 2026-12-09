@@ -5,8 +5,6 @@ const RADIUS := 90.0
 const SENS := [0.002, 0.004, 0.007]
 
 var player: CharacterBody3D
-var lamp: Light3D
-var use_point := Vector3(0, 0, 1) # legacy lamp interaction point; kept for main.gd compatibility
 var _prompt := Label.new()
 var _stick_id := -1
 var _look_id := -1
@@ -16,9 +14,9 @@ var _buttons := {} # name -> Panel (background and hit area)
 var _labels := {} # name -> Label (text)
 
 func _ready() -> void:
-	for n in ["RUN", "CROUCH", "TORCH", "USE", "SENS"]:
+	for n in ["RUN", "CROUCH", "EQUIP", "DROP", "USE", "SENS", "SLOT1", "SLOT2", "SLOT3"]:
 		var b := Panel.new()
-		b.size = Vector2(140, 100)
+		b.size = Vector2(110, 70) if n.begins_with("SLOT") else Vector2(140, 100)
 		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var style := StyleBoxFlat.new()
 		style.bg_color = Color(0.12, 0.14, 0.18, 0.8)
@@ -45,7 +43,8 @@ func _ready() -> void:
 	_refresh()
 
 func _process(_delta: float) -> void:
-	_prompt.text = "USE: " + player.target.get_prompt() if player.target else ""
+	_prompt.text = player.notice if player.notice != "" else ("USE: " + player.target.get_prompt() if player.target else "")
+	_refresh()
 
 func _layout() -> void:
 	var view := get_viewport().get_visible_rect().size
@@ -58,7 +57,10 @@ func _layout() -> void:
 	var e := area.end
 	_buttons["RUN"].position = e - Vector2(170, 130)
 	_buttons["CROUCH"].position = e - Vector2(330, 130)
-	_buttons["TORCH"].position = e - Vector2(170, 250)
+	_buttons["EQUIP"].position = e - Vector2(170, 250)
+	_buttons["DROP"].position = e - Vector2(490, 130)
+	for i in 3:
+		_buttons["SLOT%d" % (i + 1)].position = Vector2(area.get_center().x - 175 + i * 120, area.position.y + 20)
 	_buttons["USE"].position = e - Vector2(330, 250)
 	_buttons["SENS"].position = Vector2(e.x - 170, area.position.y + 30)
 
@@ -67,6 +69,11 @@ func _refresh() -> void:
 	_buttons["RUN"].modulate = Color.YELLOW if player.sprinting else Color.WHITE
 	_labels["CROUCH"].text = "STAND" if player.crouching else "CROUCH"
 	_labels["SENS"].text = "SENS %d" % (_sens + 1)
+	for i in 3:
+		var n := "SLOT%d" % (i + 1)
+		_labels[n].add_theme_font_size_override("font_size", 18)
+		_labels[n].text = player.inventory[i].kind.left(6).to_upper() if i < player.inventory.size() else "-"
+		_buttons[n].modulate = Color.YELLOW if i == player.selected and i < player.inventory.size() else Color.WHITE
 
 func _notification(what: int) -> void:
 	# A lost release event must not leave the player walking.
@@ -110,12 +117,10 @@ func _action(n: String) -> void:
 			if not player.crouching:
 				player.sprinting = not player.sprinting
 		"CROUCH": player.toggle_crouch()
-		"TORCH": player.toggle_torch()
-		"USE":
-			if player.target:
-				player.use()
-			elif lamp and player.global_position.distance_to(use_point) < 2.5:
-				lamp.visible = not lamp.visible
+		"EQUIP": player.use_equipment()
+		"DROP": player.drop()
+		"USE": player.use()
+		"SLOT1", "SLOT2", "SLOT3": player.select(n.right(1).to_int() - 1)
 		"SENS":
 			_sens = (_sens + 1) % SENS.size()
 			player.sensitivity = SENS[_sens]
