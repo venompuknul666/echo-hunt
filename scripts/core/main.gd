@@ -15,6 +15,4 @@ func _ready() -> void:
 	player.rotation.y = house.get_spawn_yaw()
 	var ui := TouchControls.new()
 	ui.player = player
-	ui.lamp = house.use_lamp
-	ui.use_point = house.use_lamp_point
 	add_child(ui)
