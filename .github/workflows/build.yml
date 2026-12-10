@@ -7,6 +7,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Restore project from uploaded ZIP
+        shell: bash
+        run: |
+          ARCHIVE=echo-hunt-stabilized-equipment-1-2a-2b-final.zip
+          if [ -f "$ARCHIVE" ]; then
+            TMP=$(mktemp -d)
+            unzip -q "$ARCHIVE" -d "$TMP"
+            test -f "$TMP/project.godot" || { echo "project.godot missing in ZIP root"; exit 1; }
+            rsync -a --exclude='.github/' "$TMP/" ./
+            rm -rf "$TMP"
+            echo "Project restored from $ARCHIVE"
+          else
+            echo "No uploaded ZIP found; building checked-out project."
+          fi
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 17}
       - name: Install Android SDK packages
