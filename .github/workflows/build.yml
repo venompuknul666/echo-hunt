@@ -7,6 +7,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Restore Godot project from uploaded ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP=$(find . -maxdepth 1 -type f -name '*.zip' ! -name 'Godot*' -print -quit)
+          if [ -z "$ZIP" ]; then
+            echo "No project ZIP found in repository root."
+            exit 1
+          fi
+          mkdir -p /tmp/eh-project
+          unzip -q "$ZIP" -d /tmp/eh-project
+          PROJECT_FILE=$(find /tmp/eh-project -type f -name project.godot -print -quit)
+          if [ -z "$PROJECT_FILE" ]; then
+            echo "ZIP does not contain project.godot."
+            exit 1
+          fi
+          PROJECT_ROOT=$(dirname "$PROJECT_FILE")
+          rsync -a --exclude='.github/' --exclude='*.zip' "$PROJECT_ROOT"/ ./
+          test -f project.godot
+          echo "Restored project from $ZIP"
+          find scenes scripts -maxdepth 2 -type f 2>/dev/null | head -40 || true
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 17}
       - name: Install Android SDK packages
