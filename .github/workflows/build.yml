@@ -11,9 +11,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ZIP=$(find . -maxdepth 1 -type f -name '*.zip' ! -name 'Godot*' -print -quit)
-          if [ -z "$ZIP" ]; then
-            echo "No project ZIP found in repository root."
+          ZIP="./echo-hunt-wardrobe.zip"
+          if [ ! -f "$ZIP" ]; then
+            echo "Required project archive not found: $ZIP"
             exit 1
           fi
           mkdir -p /tmp/eh-project
@@ -27,6 +27,11 @@ jobs:
           rsync -a --exclude='.github/' --exclude='*.zip' "$PROJECT_ROOT"/ ./
           test -f project.godot
           echo "Restored project from $ZIP"
+          test -f scripts/world/wardrobe_door.gd
+          test -f tests/hide_test.gd
+          test -f tests/hide_capacity_test.gd
+          echo "Wardrobe source files verified:"
+          ls -l scripts/world/wardrobe_door.gd scripts/world/hiding_spot.gd tests/hide_test.gd tests/hide_capacity_test.gd
           find scenes scripts -maxdepth 2 -type f 2>/dev/null | head -40 || true
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 17}
