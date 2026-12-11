@@ -38,7 +38,7 @@ jobs:
           """
           if "[editor_plugins]" in s:
               raise SystemExit("Unexpected existing [editor_plugins] section; refusing to overwrite it")
-          p.write_text(s.rstrip() + "\\n\\n" + section)
+          p.write_text(s.rstrip() + chr(10) * 2 + section)
           PY
           test -f addons/netfox.noray/noray.gd
           test -f addons/netfox.internals/logger.gd
