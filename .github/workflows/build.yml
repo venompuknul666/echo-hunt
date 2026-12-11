@@ -51,7 +51,7 @@ jobs:
           s = p.read_text()
           required = ("res://addons/netfox.internals/plugin.cfg", "res://addons/netfox.noray/plugin.cfg")
           if "[editor_plugins]" not in s:
-              s = s.rstrip() + '\\n\\n[editor_plugins]\\nenabled=PackedStringArray("' + required[0] + '", "' + required[1] + '")\\n'
+              s = s.rstrip() + "\\n\\n[editor_plugins]\\nenabled=PackedStringArray(\\"" + required[0] + "\\", \\"" + required[1] + "\\")\\n"
           elif not all(x in s for x in required):
               raise SystemExit("Existing [editor_plugins] section is missing a required netfox plugin")
           p.write_text(s)
