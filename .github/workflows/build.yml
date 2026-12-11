@@ -22,6 +22,24 @@ jobs:
           test -f project.godot
           echo "Restored project archive while preserving repository addons/: $ZIP"
           test -d addons || mkdir -p addons
+          NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
+          wget -q "https://github.com/foxssake/netfox/releases/download/v1.49.12/netfox.noray.v1.49.12.zip" -O "$NORAY_ZIP"
+          echo "c3738dcc184b09f5ef7cd835e9470eb5fad4a879f347e2ebc9ef163ee453c46a  $NORAY_ZIP" | sha256sum -c -
+          mkdir -p /tmp/netfox-release
+          unzip -q "$NORAY_ZIP" -d /tmp/netfox-release
+          test -f /tmp/netfox-release/netfox.noray.v1.49.12/addons/netfox.noray/plugin.cfg
+          cp -a /tmp/netfox-release/netfox.noray.v1.49.12/addons/. addons/
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("project.godot")
+          s = p.read_text()
+          section = '[editor_plugins]\\nenabled=PackedStringArray("res://addons/netfox.internals/plugin.cfg", "res://addons/netfox.noray/plugin.cfg")\\n'
+          if "[editor_plugins]" in s:
+              raise SystemExit("Unexpected existing [editor_plugins] section; refusing to overwrite it")
+          p.write_text(s.rstrip() + "\\n\\n" + section)
+          PY
+          test -f addons/netfox.noray/noray.gd
+          test -f addons/netfox.internals/logger.gd
           test -f scenes/levels/garage_lobby.tscn
           test -f scenes/main/main_abandoned_house.tscn
       - name: Install Godot and Xvfb
@@ -89,6 +107,24 @@ jobs:
           test -f project.godot
           echo "Restored project archive while preserving repository addons/: $ZIP"
           test -d addons || mkdir -p addons
+          NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
+          wget -q "https://github.com/foxssake/netfox/releases/download/v1.49.12/netfox.noray.v1.49.12.zip" -O "$NORAY_ZIP"
+          echo "c3738dcc184b09f5ef7cd835e9470eb5fad4a879f347e2ebc9ef163ee453c46a  $NORAY_ZIP" | sha256sum -c -
+          mkdir -p /tmp/netfox-release
+          unzip -q "$NORAY_ZIP" -d /tmp/netfox-release
+          test -f /tmp/netfox-release/netfox.noray.v1.49.12/addons/netfox.noray/plugin.cfg
+          cp -a /tmp/netfox-release/netfox.noray.v1.49.12/addons/. addons/
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("project.godot")
+          s = p.read_text()
+          section = '[editor_plugins]\\nenabled=PackedStringArray("res://addons/netfox.internals/plugin.cfg", "res://addons/netfox.noray/plugin.cfg")\\n'
+          if "[editor_plugins]" in s:
+              raise SystemExit("Unexpected existing [editor_plugins] section; refusing to overwrite it")
+          p.write_text(s.rstrip() + "\\n\\n" + section)
+          PY
+          test -f addons/netfox.noray/noray.gd
+          test -f addons/netfox.internals/logger.gd
           test -f scenes/levels/garage_lobby.tscn
           test -f scenes/main/main_abandoned_house.tscn
       - uses: actions/setup-java@v4
