@@ -18,9 +18,10 @@ jobs:
           PROJECT_FILE=$(find /tmp/eh-project -type f -name project.godot -print -quit)
           test -n "$PROJECT_FILE" || { echo "::error::ZIP has no project.godot"; exit 1; }
           PROJECT_ROOT=$(dirname "$PROJECT_FILE")
-          rsync -a --delete --exclude='.git/' --exclude='.github/' --exclude='*.zip' "$PROJECT_ROOT"/ ./
+          rsync -a --delete --exclude='.git/' --exclude='.github/' --exclude='*.zip' --exclude='addons/' "$PROJECT_ROOT"/ ./
           test -f project.godot
-          echo "Restored exact project archive: $ZIP"
+          echo "Restored project archive while preserving repository addons/: $ZIP"
+          test -d addons || mkdir -p addons
           test -f scenes/levels/garage_lobby.tscn
           test -f scenes/main/main_abandoned_house.tscn
       - name: Install Godot and Xvfb
@@ -84,9 +85,10 @@ jobs:
           PROJECT_FILE=$(find /tmp/eh-project -type f -name project.godot -print -quit)
           test -n "$PROJECT_FILE" || { echo "::error::ZIP has no project.godot"; exit 1; }
           PROJECT_ROOT=$(dirname "$PROJECT_FILE")
-          rsync -a --delete --exclude='.git/' --exclude='.github/' --exclude='*.zip' "$PROJECT_ROOT"/ ./
+          rsync -a --delete --exclude='.git/' --exclude='.github/' --exclude='*.zip' --exclude='addons/' "$PROJECT_ROOT"/ ./
           test -f project.godot
-          echo "Restored exact project archive: $ZIP"
+          echo "Restored project archive while preserving repository addons/: $ZIP"
+          test -d addons || mkdir -p addons
           test -f scenes/levels/garage_lobby.tscn
           test -f scenes/main/main_abandoned_house.tscn
       - uses: actions/setup-java@v4
