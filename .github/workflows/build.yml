@@ -21,6 +21,22 @@ jobs:
           rsync -a --delete --exclude='.git/' --exclude='.github/' --exclude='*.zip' --exclude='addons/' "$PROJECT_ROOT"/ ./
           test -f project.godot
           echo "Restored project archive while preserving repository addons/: $ZIP"
+          STAGE_ZIP="./echo-hunt-stage-a-lobby-v2.zip"
+          test -f "$STAGE_ZIP" || { echo "::error::Missing $STAGE_ZIP"; exit 1; }
+          mkdir -p /tmp/eh-stage-a
+          unzip -q "$STAGE_ZIP" -d /tmp/eh-stage-a
+          test -f /tmp/eh-stage-a/scripts/net/network_manager.gd
+          test -f /tmp/eh-stage-a/scripts/ui/lobby_menu.gd
+          test -f /tmp/eh-stage-a/scripts/levels/garage_lobby.gd
+          test -f /tmp/eh-stage-a/tests/net_lobby_test.gd
+          rsync -a /tmp/eh-stage-a/addons/ ./addons/
+          rsync -a /tmp/eh-stage-a/scripts/ ./scripts/
+          rsync -a /tmp/eh-stage-a/tests/ ./tests/
+          cp /tmp/eh-stage-a/project.godot ./project.godot
+          cp /tmp/eh-stage-a/export_presets.cfg ./export_presets.cfg
+          grep -q 'NetworkManager=.*network_manager.gd' project.godot
+          grep -q 'permissions/internet=true' export_presets.cfg
+          echo "Applied Stage A v2 overlay without replacing the base game archive."
           test -d addons || mkdir -p addons
           NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
           wget -q "https://github.com/foxssake/netfox/releases/download/v1.49.12/netfox.noray.v1.49.12.zip" -O "$NORAY_ZIP"
@@ -33,12 +49,12 @@ jobs:
           from pathlib import Path
           p = Path("project.godot")
           s = p.read_text()
-          section = """[editor_plugins]
-          enabled=PackedStringArray("res://addons/netfox.internals/plugin.cfg", "res://addons/netfox.noray/plugin.cfg")
-          """
-          if "[editor_plugins]" in s:
-              raise SystemExit("Unexpected existing [editor_plugins] section; refusing to overwrite it")
-          p.write_text(s.rstrip() + chr(10) * 2 + section)
+          required = ("res://addons/netfox.internals/plugin.cfg", "res://addons/netfox.noray/plugin.cfg")
+          if "[editor_plugins]" not in s:
+              s = s.rstrip() + '\\n\\n[editor_plugins]\\nenabled=PackedStringArray("' + required[0] + '", "' + required[1] + '")\\n'
+          elif not all(x in s for x in required):
+              raise SystemExit("Existing [editor_plugins] section is missing a required netfox plugin")
+          p.write_text(s)
           PY
           test -f addons/netfox.noray/noray.gd
           test -f addons/netfox.internals/logger.gd
@@ -82,7 +98,7 @@ jobs:
               echo "RESULT $t: PASSED ($ok checks OK)"
             fi
           }
-          for t in door_test equip2_test equip3_test grid_test hide_capacity_test hide_test item_test garage_test new_items_test sw_test touch_test walk_test; do
+          for t in door_test equip2_test equip3_test grid_test hide_capacity_test hide_test item_test garage_test new_items_test sw_test touch_test walk_test net_lobby_test; do
             run $t $GODOT --headless --script
           done
           for t in photo_test projector_test; do
@@ -108,6 +124,22 @@ jobs:
           rsync -a --delete --exclude='.git/' --exclude='.github/' --exclude='*.zip' --exclude='addons/' "$PROJECT_ROOT"/ ./
           test -f project.godot
           echo "Restored project archive while preserving repository addons/: $ZIP"
+          STAGE_ZIP="./echo-hunt-stage-a-lobby-v2.zip"
+          test -f "$STAGE_ZIP" || { echo "::error::Missing $STAGE_ZIP"; exit 1; }
+          mkdir -p /tmp/eh-stage-a
+          unzip -q "$STAGE_ZIP" -d /tmp/eh-stage-a
+          test -f /tmp/eh-stage-a/scripts/net/network_manager.gd
+          test -f /tmp/eh-stage-a/scripts/ui/lobby_menu.gd
+          test -f /tmp/eh-stage-a/scripts/levels/garage_lobby.gd
+          test -f /tmp/eh-stage-a/tests/net_lobby_test.gd
+          rsync -a /tmp/eh-stage-a/addons/ ./addons/
+          rsync -a /tmp/eh-stage-a/scripts/ ./scripts/
+          rsync -a /tmp/eh-stage-a/tests/ ./tests/
+          cp /tmp/eh-stage-a/project.godot ./project.godot
+          cp /tmp/eh-stage-a/export_presets.cfg ./export_presets.cfg
+          grep -q 'NetworkManager=.*network_manager.gd' project.godot
+          grep -q 'permissions/internet=true' export_presets.cfg
+          echo "Applied Stage A v2 overlay without replacing the base game archive."
           test -d addons || mkdir -p addons
           NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
           wget -q "https://github.com/foxssake/netfox/releases/download/v1.49.12/netfox.noray.v1.49.12.zip" -O "$NORAY_ZIP"
@@ -120,10 +152,12 @@ jobs:
           from pathlib import Path
           p = Path("project.godot")
           s = p.read_text()
-          section = '[editor_plugins]\nenabled=PackedStringArray("res://addons/netfox.internals/plugin.cfg", "res://addons/netfox.noray/plugin.cfg")\n'
-          if "[editor_plugins]" in s:
-              raise SystemExit("Unexpected existing [editor_plugins] section; refusing to overwrite it")
-          p.write_text(s.rstrip() + "\n\n" + section)
+          required = ("res://addons/netfox.internals/plugin.cfg", "res://addons/netfox.noray/plugin.cfg")
+          if "[editor_plugins]" not in s:
+              s = s.rstrip() + '\\n\\n[editor_plugins]\\nenabled=PackedStringArray("' + required[0] + '", "' + required[1] + '")\\n'
+          elif not all(x in s for x in required):
+              raise SystemExit("Existing [editor_plugins] section is missing a required netfox plugin")
+          p.write_text(s)
           PY
           test -f addons/netfox.noray/noray.gd
           test -f addons/netfox.internals/logger.gd
