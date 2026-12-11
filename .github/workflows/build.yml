@@ -1,3 +1,4 @@
+# Stage A v2 is overlaid on the base game archive before validation and export.
 name: Build APK
 on: [push, workflow_dispatch]
 env:
