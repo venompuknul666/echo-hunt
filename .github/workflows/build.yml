@@ -3,36 +3,92 @@ on: [push, workflow_dispatch]
 env:
   V: 4.7.2
 jobs:
-  android:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Restore Godot project from uploaded ZIP
+      - name: Restore project from uploaded ZIP
         shell: bash
         run: |
           set -euo pipefail
-          ZIP="./echo-hunt-wardrobe.zip"
-          if [ ! -f "$ZIP" ]; then
-            echo "Required project archive not found: $ZIP"
-            exit 1
-          fi
+          ZIP="./echo-hunt-garage-lobby-fixed.zip"
+          test -f "$ZIP" || { echo "::error::Missing $ZIP"; exit 1; }
           mkdir -p /tmp/eh-project
           unzip -q "$ZIP" -d /tmp/eh-project
           PROJECT_FILE=$(find /tmp/eh-project -type f -name project.godot -print -quit)
-          if [ -z "$PROJECT_FILE" ]; then
-            echo "ZIP does not contain project.godot."
-            exit 1
-          fi
+          test -n "$PROJECT_FILE" || { echo "::error::ZIP has no project.godot"; exit 1; }
           PROJECT_ROOT=$(dirname "$PROJECT_FILE")
-          rsync -a --exclude='.github/' --exclude='*.zip' "$PROJECT_ROOT"/ ./
+          rsync -a --delete --exclude='.git/' --exclude='.github/' --exclude='*.zip' "$PROJECT_ROOT"/ ./
           test -f project.godot
-          echo "Restored project from $ZIP"
-          test -f scripts/world/wardrobe_door.gd
-          test -f tests/hide_test.gd
-          test -f tests/hide_capacity_test.gd
-          echo "Wardrobe source files verified:"
-          ls -l scripts/world/wardrobe_door.gd scripts/world/hiding_spot.gd tests/hide_test.gd tests/hide_capacity_test.gd
-          find scenes scripts -maxdepth 2 -type f 2>/dev/null | head -40 || true
+          echo "Restored exact project archive: $ZIP"
+          test -f scenes/levels/garage_lobby.tscn
+          test -f scenes/main/main_abandoned_house.tscn
+      - name: Install Godot and Xvfb
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1 libxcursor1 libxi6 libxinerama1 libxrandr2 libasound2t64
+          wget -q https://github.com/godotengine/godot-builds/releases/download/$V-stable/Godot_v$V-stable_linux.x86_64.zip
+          unzip -q Godot_v$V-stable_linux.x86_64.zip -d $HOME/godot
+          echo "GODOT=$HOME/godot/Godot_v$V-stable_linux.x86_64" >> $GITHUB_ENV
+      - name: Import and run project
+        run: |
+          set -o pipefail
+          $GODOT --headless --import 2>&1 | tee check.log
+          $GODOT --headless --quit-after 120 2>&1 | tee -a check.log
+          ! grep -E "SCRIPT ERROR|Parse Error" check.log
+      - name: Run all tests (sequential)
+        run: |
+          fail=0
+          cnt() { grep -c "$@" 2>/dev/null || true; }
+          run() {
+            t=$1; shift
+            echo "::group::$t"
+            rc=0
+            timeout ${TEST_TIMEOUT:-900} "$@" res://tests/$t.gd > $t.log 2>&1 || rc=$?
+            cat $t.log
+            echo "::endgroup::"
+            ok=$(cnt '^OK ' $t.log); bad=$(cnt '^FAIL ' $t.log)
+            fin=$(cnt -E '^(TOTAL )?FAILS:? 0$' $t.log); err=$(cnt -E 'SCRIPT ERROR|Parse Error' $t.log)
+            why=""
+            [ "$rc" -eq 124 ] && why="$why timeout;"
+            [ "$rc" -ne 0 ] && [ "$rc" -ne 124 ] && why="$why exit code $rc;"
+            [ "${ok:-0}" -eq 0 ] && why="$why no checks ran;"
+            [ "${bad:-0}" -ne 0 ] && why="$why $bad FAIL;"
+            [ "${fin:-0}" -ne 1 ] && why="$why no final 'FAILS 0' marker;"
+            [ "${err:-0}" -ne 0 ] && why="$why script errors;"
+            if [ -n "$why" ]; then
+              echo "::error::RESULT $t: FAILED ($ok checks OK,$why)"; fail=1
+            else
+              echo "RESULT $t: PASSED ($ok checks OK)"
+            fi
+          }
+          for t in door_test equip2_test equip3_test grid_test hide_capacity_test hide_test item_test garage_test new_items_test sw_test touch_test walk_test; do
+            run $t $GODOT --headless --script
+          done
+          for t in photo_test projector_test; do
+            run $t xvfb-run -a -s "-screen 0 1280x720x24" $GODOT --resolution 1280x720 --script
+          done
+          exit $fail
+  android:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore project from uploaded ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP="./echo-hunt-garage-lobby-fixed.zip"
+          test -f "$ZIP" || { echo "::error::Missing $ZIP"; exit 1; }
+          mkdir -p /tmp/eh-project
+          unzip -q "$ZIP" -d /tmp/eh-project
+          PROJECT_FILE=$(find /tmp/eh-project -type f -name project.godot -print -quit)
+          test -n "$PROJECT_FILE" || { echo "::error::ZIP has no project.godot"; exit 1; }
+          PROJECT_ROOT=$(dirname "$PROJECT_FILE")
+          rsync -a --delete --exclude='.git/' --exclude='.github/' --exclude='*.zip' "$PROJECT_ROOT"/ ./
+          test -f project.godot
+          echo "Restored exact project archive: $ZIP"
+          test -f scenes/levels/garage_lobby.tscn
+          test -f scenes/main/main_abandoned_house.tscn
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 17}
       - name: Install Android SDK packages
@@ -54,28 +110,43 @@ jobs:
           $GODOT --headless --import 2>&1 | tee check.log
           $GODOT --headless --quit-after 120 2>&1 | tee -a check.log
           ! grep -E "SCRIPT ERROR|Parse Error" check.log
-      - name: Write editor settings (after import, so it is not overwritten)
+      - name: Prepare keystore and editor settings
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          keytool -genkeypair -keystore $HOME/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -validity 10000 -dname "CN=Debug"
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_ALIAS" ] || [ -z "$KEYSTORE_PASS" ]; then
+            echo "::error::Missing signing secrets. Add ANDROID_KEYSTORE_BASE64, ANDROID_KEY_ALIAS and ANDROID_KEYSTORE_PASSWORD."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/echo-hunt.keystore"
+          test -s "$RUNNER_TEMP/echo-hunt.keystore"
           mkdir -p $HOME/.config/godot
           cat > $HOME/.config/godot/editor_settings-4.7.tres <<EOF
           [gd_resource type="EditorSettings" format=3]
           [resource]
           export/android/android_sdk_path = "$ANDROID_HOME"
           export/android/java_sdk_path = "$JAVA_HOME"
-          export/android/debug_keystore = "$HOME/debug.keystore"
-          export/android/debug_keystore_user = "androiddebugkey"
-          export/android/debug_keystore_pass = "android"
           EOF
       - name: Export APK
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ runner.temp }}/echo-hunt.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: ${{ secrets.ANDROID_KEY_ALIAS }}
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           set -o pipefail
-          CFG=$HOME/.config/godot/editor_settings-4.7.tres
-          test -d "$ANDROID_HOME/platform-tools" && test -x "$JAVA_HOME/bin/java"
+          test -d "$ANDROID_HOME/platform-tools" && test -d "$ANDROID_HOME/build-tools/35.0.1" && test -x "$JAVA_HOME/bin/java"
           mkdir -p build
-          $GODOT --headless --verbose --export-debug Android build/echo-hunt.apk 2>&1 | tee export.log || { grep android_ $CFG; grep java_ $CFG; exit 1; }
-          grep -E "android_sdk_path|java_sdk_path" $CFG
+          $GODOT --headless --export-debug Android build/echo-hunt.apk 2>&1 | tee export.log
           test -s build/echo-hunt.apk
-          $ANDROID_HOME/build-tools/35.0.1/apksigner verify build/echo-hunt.apk
+          $ANDROID_HOME/build-tools/35.0.1/apksigner verify --print-certs build/echo-hunt.apk | tee sign.log
+          grep -E "^Signer #1 certificate SHA-256" sign.log
+          $GODOT --headless --export-pack Android build/check.pck > /dev/null 2>&1
+          strings build/check.pck > pck.txt
+          echo "tests entries in pack: $(grep -c 'res://tests/' pck.txt || true)"
+          ! grep -q 'res://tests/' pck.txt
+          grep -q 'res://scenes/levels/abandoned_house.tscn' pck.txt
+          grep -q 'res://scripts/player/player.gd' pck.txt
       - uses: actions/upload-artifact@v4
         with: {name: echo-hunt-debug-apk, path: build/echo-hunt.apk}
