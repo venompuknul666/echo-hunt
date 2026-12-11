@@ -33,10 +33,12 @@ jobs:
           from pathlib import Path
           p = Path("project.godot")
           s = p.read_text()
-          section = '[editor_plugins]\nenabled=PackedStringArray("res://addons/netfox.internals/plugin.cfg", "res://addons/netfox.noray/plugin.cfg")\n'
+          section = """[editor_plugins]
+          enabled=PackedStringArray("res://addons/netfox.internals/plugin.cfg", "res://addons/netfox.noray/plugin.cfg")
+          """
           if "[editor_plugins]" in s:
               raise SystemExit("Unexpected existing [editor_plugins] section; refusing to overwrite it")
-          p.write_text(s.rstrip() + "\n\n" + section)
+          p.write_text(s.rstrip() + "\\n\\n" + section)
           PY
           test -f addons/netfox.noray/noray.gd
           test -f addons/netfox.internals/logger.gd
