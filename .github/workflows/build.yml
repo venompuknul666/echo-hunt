@@ -48,6 +48,15 @@ jobs:
           rsync -a /tmp/eh-stage-b1/scripts/ ./scripts/
           rsync -a /tmp/eh-stage-b1/tests/ ./tests/
           echo "Applied Stage B1 overlay."
+          CAMERA_FIX_ZIP="./echo-hunt-b1-camera-fix.zip"
+          test -f "$CAMERA_FIX_ZIP" || { echo "::error::Missing $CAMERA_FIX_ZIP"; exit 1; }
+          mkdir -p /tmp/eh-camera-fix
+          unzip -q "$CAMERA_FIX_ZIP" -d /tmp/eh-camera-fix
+          test -f /tmp/eh-camera-fix/scripts/player/player.gd
+          test -f /tmp/eh-camera-fix/tests/spawn_test.gd
+          rsync -a /tmp/eh-camera-fix/scripts/ ./scripts/
+          rsync -a /tmp/eh-camera-fix/tests/ ./tests/
+          echo "Applied B1 camera fix overlay."
           test -d addons || mkdir -p addons
           NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
           wget -q "https://github.com/foxssake/netfox/releases/download/v1.49.12/netfox.noray.v1.49.12.zip" -O "$NORAY_ZIP"
@@ -161,6 +170,15 @@ jobs:
           rsync -a /tmp/eh-stage-b1/scripts/ ./scripts/
           rsync -a /tmp/eh-stage-b1/tests/ ./tests/
           echo "Applied Stage B1 overlay."
+          CAMERA_FIX_ZIP="./echo-hunt-b1-camera-fix.zip"
+          test -f "$CAMERA_FIX_ZIP" || { echo "::error::Missing $CAMERA_FIX_ZIP"; exit 1; }
+          mkdir -p /tmp/eh-camera-fix
+          unzip -q "$CAMERA_FIX_ZIP" -d /tmp/eh-camera-fix
+          test -f /tmp/eh-camera-fix/scripts/player/player.gd
+          test -f /tmp/eh-camera-fix/tests/spawn_test.gd
+          rsync -a /tmp/eh-camera-fix/scripts/ ./scripts/
+          rsync -a /tmp/eh-camera-fix/tests/ ./tests/
+          echo "Applied B1 camera fix overlay."
           test -d addons || mkdir -p addons
           NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
           wget -q "https://github.com/foxssake/netfox/releases/download/v1.49.12/netfox.noray.v1.49.12.zip" -O "$NORAY_ZIP"
