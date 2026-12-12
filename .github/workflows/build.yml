@@ -171,7 +171,7 @@ jobs:
           STAGE_B1_ZIP="./echo-hunt-stage-b1.zip"
           test -f "$STAGE_B1_ZIP" || { echo "::error::Missing $STAGE_B1_ZIP"; exit 1; }
           mkdir -p /tmp/eh-stage-b1
-          unzip -q "$STAGE_ZIP" -d /tmp/eh-stage-b1
+          unzip -q "$STAGE_B1_ZIP" -d /tmp/eh-stage-b1
           test -f /tmp/eh-stage-b1/scripts/net/net_world.gd
           test -f /tmp/eh-stage-b1/scripts/net/network_manager.gd
           test -f /tmp/eh-stage-b1/tests/spawn_test.gd
