@@ -38,6 +38,16 @@ jobs:
           grep -q 'NetworkManager=.*network_manager.gd' project.godot
           grep -q 'permissions/internet=true' export_presets.cfg
           echo "Applied Stage A v2 overlay without replacing the base game archive."
+          STAGE_B1_ZIP="./echo-hunt-stage-b1.zip"
+          test -f "$STAGE_B1_ZIP" || { echo "::error::Missing $STAGE_B1_ZIP"; exit 1; }
+          mkdir -p /tmp/eh-stage-b1
+          unzip -q "$STAGE_B1_ZIP" -d /tmp/eh-stage-b1
+          test -f /tmp/eh-stage-b1/scripts/net/net_world.gd
+          test -f /tmp/eh-stage-b1/scripts/net/network_manager.gd
+          test -f /tmp/eh-stage-b1/tests/spawn_test.gd
+          rsync -a /tmp/eh-stage-b1/scripts/ ./scripts/
+          rsync -a /tmp/eh-stage-b1/tests/ ./tests/
+          echo "Applied Stage B1 overlay."
           test -d addons || mkdir -p addons
           NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
           wget -q "https://github.com/foxssake/netfox/releases/download/v1.49.12/netfox.noray.v1.49.12.zip" -O "$NORAY_ZIP"
@@ -99,7 +109,7 @@ jobs:
               echo "RESULT $t: PASSED ($ok checks OK)"
             fi
           }
-          for t in door_test equip2_test equip3_test grid_test hide_capacity_test hide_test item_test garage_test new_items_test sw_test touch_test walk_test net_lobby_test; do
+          for t in door_test equip2_test equip3_test grid_test hide_capacity_test hide_test item_test garage_test new_items_test sw_test touch_test walk_test net_lobby_test spawn_test; do
             run $t $GODOT --headless --script
           done
           for t in photo_test projector_test; do
@@ -141,6 +151,16 @@ jobs:
           grep -q 'NetworkManager=.*network_manager.gd' project.godot
           grep -q 'permissions/internet=true' export_presets.cfg
           echo "Applied Stage A v2 overlay without replacing the base game archive."
+          STAGE_B1_ZIP="./echo-hunt-stage-b1.zip"
+          test -f "$STAGE_B1_ZIP" || { echo "::error::Missing $STAGE_B1_ZIP"; exit 1; }
+          mkdir -p /tmp/eh-stage-b1
+          unzip -q "$STAGE_B1_ZIP" -d /tmp/eh-stage-b1
+          test -f /tmp/eh-stage-b1/scripts/net/net_world.gd
+          test -f /tmp/eh-stage-b1/scripts/net/network_manager.gd
+          test -f /tmp/eh-stage-b1/tests/spawn_test.gd
+          rsync -a /tmp/eh-stage-b1/scripts/ ./scripts/
+          rsync -a /tmp/eh-stage-b1/tests/ ./tests/
+          echo "Applied Stage B1 overlay."
           test -d addons || mkdir -p addons
           NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
           wget -q "https://github.com/foxssake/netfox/releases/download/v1.49.12/netfox.noray.v1.49.12.zip" -O "$NORAY_ZIP"
