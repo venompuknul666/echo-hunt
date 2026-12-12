@@ -57,6 +57,14 @@ jobs:
           rsync -a /tmp/eh-camera-fix/scripts/ ./scripts/
           rsync -a /tmp/eh-camera-fix/tests/ ./tests/
           echo "Applied B1 camera fix overlay."
+          DIAG_ZIP="./echo-hunt-stage-a-diag.zip"
+          test -f "$DIAG_ZIP" || { echo "::error::Missing $DIAG_ZIP"; exit 1; }
+          mkdir -p /tmp/eh-diag
+          unzip -q "$DIAG_ZIP" scripts/ui/lobby_menu.gd tests/net_lobby_test.gd -d /tmp/eh-diag
+          grep -q "Копировать лог" /tmp/eh-diag/scripts/ui/lobby_menu.gd
+          rsync -a /tmp/eh-diag/scripts/ui/lobby_menu.gd ./scripts/ui/lobby_menu.gd
+          rsync -a /tmp/eh-diag/tests/net_lobby_test.gd ./tests/net_lobby_test.gd
+          echo "Applied diagnostic lobby overlay (lobby_menu.gd, net_lobby_test.gd only)."
           test -d addons || mkdir -p addons
           NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
           wget -q "https://github.com/foxssake/netfox/releases/download/v1.49.12/netfox.noray.v1.49.12.zip" -O "$NORAY_ZIP"
@@ -163,7 +171,7 @@ jobs:
           STAGE_B1_ZIP="./echo-hunt-stage-b1.zip"
           test -f "$STAGE_B1_ZIP" || { echo "::error::Missing $STAGE_B1_ZIP"; exit 1; }
           mkdir -p /tmp/eh-stage-b1
-          unzip -q "$STAGE_B1_ZIP" -d /tmp/eh-stage-b1
+          unzip -q "$STAGE_ZIP" -d /tmp/eh-stage-b1
           test -f /tmp/eh-stage-b1/scripts/net/net_world.gd
           test -f /tmp/eh-stage-b1/scripts/net/network_manager.gd
           test -f /tmp/eh-stage-b1/tests/spawn_test.gd
@@ -179,6 +187,14 @@ jobs:
           rsync -a /tmp/eh-camera-fix/scripts/ ./scripts/
           rsync -a /tmp/eh-camera-fix/tests/ ./tests/
           echo "Applied B1 camera fix overlay."
+          DIAG_ZIP="./echo-hunt-stage-a-diag.zip"
+          test -f "$DIAG_ZIP" || { echo "::error::Missing $DIAG_ZIP"; exit 1; }
+          mkdir -p /tmp/eh-diag
+          unzip -q "$DIAG_ZIP" scripts/ui/lobby_menu.gd tests/net_lobby_test.gd -d /tmp/eh-diag
+          grep -q "Копировать лог" /tmp/eh-diag/scripts/ui/lobby_menu.gd
+          rsync -a /tmp/eh-diag/scripts/ui/lobby_menu.gd ./scripts/ui/lobby_menu.gd
+          rsync -a /tmp/eh-diag/tests/net_lobby_test.gd ./tests/net_lobby_test.gd
+          echo "Applied diagnostic lobby overlay (lobby_menu.gd, net_lobby_test.gd only)."
           test -d addons || mkdir -p addons
           NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
           wget -q "https://github.com/foxssake/netfox/releases/download/v1.49.12/netfox.noray.v1.49.12.zip" -O "$NORAY_ZIP"
@@ -193,7 +209,7 @@ jobs:
           s = p.read_text()
           required = ("res://addons/netfox.internals/plugin.cfg", "res://addons/netfox.noray/plugin.cfg")
           if "[editor_plugins]" not in s:
-              s = s.rstrip() + '\\n\\n[editor_plugins]\\nenabled=PackedStringArray("' + required[0] + '", "' + required[1] + '")\\n'
+              s = s.rstrip() + "\n\n[editor_plugins]\nenabled=PackedStringArray(\"" + required[0] + "\", \"" + required[1] + "\")\n"
           elif not all(x in s for x in required):
               raise SystemExit("Existing [editor_plugins] section is missing a required netfox plugin")
           p.write_text(s)
