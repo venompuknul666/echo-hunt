@@ -81,6 +81,13 @@ jobs:
           cp /tmp/eh-lobby-visual/scripts/levels/lobby_exterior.gd scripts/levels/lobby_exterior.gd
           cp /tmp/eh-lobby-visual/tests/lobby_visual_test.gd tests/lobby_visual_test.gd
           echo "Applied lobby visual overlay: PBR textures and garage scripts."
+          NETDIAG_ZIP="./echo-hunt-net-diag.zip"
+          test -f "$NETDIAG_ZIP" || { echo "::error::Missing $NETDIAG_ZIP"; exit 1; }
+          mkdir -p /tmp/eh-netdiag
+          unzip -q "$NETDIAG_ZIP" scripts/net/network_manager.gd -d /tmp/eh-netdiag
+          grep -q "NET-DIAG" /tmp/eh-netdiag/scripts/net/network_manager.gd
+          rsync -a /tmp/eh-netdiag/scripts/net/network_manager.gd ./scripts/net/network_manager.gd
+          echo "Applied net-diag overlay (network_manager.gd only)."
           test -d addons || mkdir -p addons
           NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
           wget -q "https://github.com/foxssake/netfox/releases/download/v1.49.12/netfox.noray.v1.49.12.zip" -O "$NORAY_ZIP"
@@ -227,6 +234,13 @@ jobs:
           cp /tmp/eh-lobby-visual/scripts/levels/lobby_exterior.gd scripts/levels/lobby_exterior.gd
           cp /tmp/eh-lobby-visual/tests/lobby_visual_test.gd tests/lobby_visual_test.gd
           echo "Applied lobby visual overlay: PBR textures and garage scripts."
+          NETDIAG_ZIP="./echo-hunt-net-diag.zip"
+          test -f "$NETDIAG_ZIP" || { echo "::error::Missing $NETDIAG_ZIP"; exit 1; }
+          mkdir -p /tmp/eh-netdiag
+          unzip -q "$NETDIAG_ZIP" scripts/net/network_manager.gd -d /tmp/eh-netdiag
+          grep -q "NET-DIAG" /tmp/eh-netdiag/scripts/net/network_manager.gd
+          rsync -a /tmp/eh-netdiag/scripts/net/network_manager.gd ./scripts/net/network_manager.gd
+          echo "Applied net-diag overlay (network_manager.gd only)."
           test -d addons || mkdir -p addons
           NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
           wget -q "https://github.com/foxssake/netfox/releases/download/v1.49.12/netfox.noray.v1.49.12.zip" -O "$NORAY_ZIP"
