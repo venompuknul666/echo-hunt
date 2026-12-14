@@ -88,6 +88,14 @@ jobs:
           grep -q "NET-DIAG" /tmp/eh-netdiag/scripts/net/network_manager.gd
           rsync -a /tmp/eh-netdiag/scripts/net/network_manager.gd ./scripts/net/network_manager.gd
           echo "Applied net-diag overlay (network_manager.gd only)."
+          UIPERF_ZIP="./echo-hunt-ui-perf-fixed.zip"
+          test -f "$UIPERF_ZIP" || { echo "::error::Missing $UIPERF_ZIP"; exit 1; }
+          mkdir -p /tmp/eh-ui-perf
+          unzip -q "$UIPERF_ZIP" scripts/levels/garage_lobby.gd scripts/levels/lobby_exterior.gd scripts/levels/lobby_materials.gd scripts/ui/lobby_menu.gd tests/lobby_button_test.gd -d /tmp/eh-ui-perf
+          grep -q "LobbyMenu.new()" /tmp/eh-ui-perf/scripts/levels/garage_lobby.gd
+          rsync -a /tmp/eh-ui-perf/scripts/ ./scripts/
+          rsync -a /tmp/eh-ui-perf/tests/ ./tests/
+          echo "Applied UI/performance overlay after visual and network overlays."
           test -d addons || mkdir -p addons
           NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
           wget -q "https://github.com/foxssake/netfox/releases/download/v1.49.12/netfox.noray.v1.49.12.zip" -O "$NORAY_ZIP"
@@ -149,7 +157,7 @@ jobs:
               echo "RESULT $t: PASSED ($ok checks OK)"
             fi
           }
-          for t in door_test equip2_test equip3_test grid_test hide_capacity_test hide_test item_test garage_test new_items_test sw_test touch_test walk_test net_lobby_test spawn_test lobby_visual_test; do
+          for t in door_test equip2_test equip3_test grid_test hide_capacity_test hide_test item_test garage_test new_items_test sw_test touch_test walk_test net_lobby_test spawn_test lobby_visual_test lobby_button_test; do
             run $t $GODOT --headless --script
           done
           for t in photo_test projector_test; do
@@ -240,6 +248,14 @@ jobs:
           grep -q "NET-DIAG" /tmp/eh-netdiag/scripts/net/network_manager.gd
           rsync -a /tmp/eh-netdiag/scripts/net/network_manager.gd ./scripts/net/network_manager.gd
           echo "Applied net-diag overlay (network_manager.gd only)."
+          UIPERF_ZIP="./echo-hunt-ui-perf-fixed.zip"
+          test -f "$UIPERF_ZIP" || { echo "::error::Missing $UIPERF_ZIP"; exit 1; }
+          mkdir -p /tmp/eh-ui-perf
+          unzip -q "$UIPERF_ZIP" scripts/levels/garage_lobby.gd scripts/levels/lobby_exterior.gd scripts/levels/lobby_materials.gd scripts/ui/lobby_menu.gd tests/lobby_button_test.gd -d /tmp/eh-ui-perf
+          grep -q "LobbyMenu.new()" /tmp/eh-ui-perf/scripts/levels/garage_lobby.gd
+          rsync -a /tmp/eh-ui-perf/scripts/ ./scripts/
+          rsync -a /tmp/eh-ui-perf/tests/ ./tests/
+          echo "Applied UI/performance overlay after visual and network overlays."
           test -d addons || mkdir -p addons
           NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
           wget -q "https://github.com/foxssake/netfox/releases/download/v1.49.12/netfox.noray.v1.49.12.zip" -O "$NORAY_ZIP"
