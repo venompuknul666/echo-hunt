@@ -157,7 +157,6 @@ jobs:
           done
           exit $fail
   android:
-    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -264,6 +263,41 @@ jobs:
           test -f addons/netfox.internals/logger.gd
           test -f scenes/levels/garage_lobby.tscn
           test -f scenes/main/main_abandoned_house.tscn
+      - name: Add on-screen FPS counter
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p scripts/ui
+          cat > scripts/ui/fps_overlay.gd <<'GDSCRIPT'
+          extends CanvasLayer
+          var _label: Label
+          var _elapsed := 0.0
+          func _ready() -> void:
+            layer = 100
+            _label = Label.new()
+            _label.position = Vector2(12, 12)
+            _label.add_theme_font_size_override("font_size", 20)
+            _label.add_theme_color_override("font_color", Color(0.35, 1.0, 0.4))
+            add_child(_label)
+            _label.text = "FPS: --"
+          func _process(delta: float) -> void:
+            _elapsed += delta
+            if _elapsed >= 0.25:
+              _elapsed = 0.0
+              _label.text = "FPS: %d" % Engine.get_frames_per_second()
+          GDSCRIPT
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("project.godot")
+          s = p.read_text()
+          entry = 'FPSOverlay="*res://scripts/ui/fps_overlay.gd"'
+          if entry not in s:
+              if "[autoload]" in s:
+                  s = s.replace("[autoload]", "[autoload]\\n" + entry, 1)
+              else:
+                  s = s.rstrip() + "\\n\\n[autoload]\\n" + entry + "\\n"
+          p.write_text(s)
+          PY
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 17}
       - name: Install Android SDK packages
