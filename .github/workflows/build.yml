@@ -102,11 +102,7 @@ jobs:
           s = p.read_text()
           required = ("res://addons/netfox.internals/plugin.cfg", "res://addons/netfox.noray/plugin.cfg")
           if "[editor_plugins]" not in s:
-              s = s.rstrip() + "
-
-[editor_plugins]
-enabled=PackedStringArray(\"" + required[0] + "\", \"" + required[1] + "\")
-"
+              s = s.rstrip() + "\n\n[editor_plugins]\nenabled=PackedStringArray(\"" + required[0] + "\", \"" + required[1] + "\")\n"
           elif not all(x in s for x in required):
               raise SystemExit("Existing [editor_plugins] section is missing a required netfox plugin")
           p.write_text(s)
@@ -258,11 +254,7 @@ enabled=PackedStringArray(\"" + required[0] + "\", \"" + required[1] + "\")
           s = p.read_text()
           required = ("res://addons/netfox.internals/plugin.cfg", "res://addons/netfox.noray/plugin.cfg")
           if "[editor_plugins]" not in s:
-              s = s.rstrip() + "
-
-[editor_plugins]
-enabled=PackedStringArray(\"" + required[0] + "\", \"" + required[1] + "\")
-"
+              s = s.rstrip() + "\n\n[editor_plugins]\nenabled=PackedStringArray(\"" + required[0] + "\", \"" + required[1] + "\")\n"
           elif not all(x in s for x in required):
               raise SystemExit("Existing [editor_plugins] section is missing a required netfox plugin")
           p.write_text(s)
@@ -300,15 +292,11 @@ enabled=PackedStringArray(\"" + required[0] + "\", \"" + required[1] + "\")
           s = p.read_text()
           entry = 'FPSOverlay="*res://scripts/ui/fps_overlay.gd"'
           if entry not in s:
+              nl = chr(10)
               if "[autoload]" in s:
-                  s = s.replace("[autoload]", "[autoload]\
-" + entry, 1)
+                  s = s.replace("[autoload]", "[autoload]" + nl + entry, 1)
               else:
-                  s = s.rstrip() + "\
-\
-[autoload]\
-" + entry + "\
-"
+                  s = s.rstrip() + nl + nl + "[autoload]" + nl + entry + nl
           p.write_text(s)
           PY
       - uses: actions/setup-java@v4
