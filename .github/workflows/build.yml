@@ -125,6 +125,27 @@ jobs:
           grep -q 'Light_Housing' scripts/levels/garage_lobby.gd
           grep -q 'emission_texture' scripts/levels/lobby_materials.gd
           echo "Applied 13 ceiling/light/locker PBR PNGs and merged only the PBR script changes."
+          # Apply the flashlight patch LAST so it targets the active player.gd after every overlay.
+          FLASHLIGHT_ZIP="./echo-hunt-flashlight.zip"
+          test -s "$FLASHLIGHT_ZIP" || { echo "::error::Missing $FLASHLIGHT_ZIP"; exit 1; }
+          mkdir -p /tmp/eh-flashlight
+          unzip -tq "$FLASHLIGHT_ZIP"
+          unzip -q "$FLASHLIGHT_ZIP" -d /tmp/eh-flashlight
+          FLASHLIGHT_PATCH=$(find /tmp/eh-flashlight -type f -name 'flashlight-player.patch' -print -quit)
+          test -n "$FLASHLIGHT_PATCH" || { echo "::error::flashlight-player.patch not found in $FLASHLIGHT_ZIP"; find /tmp/eh-flashlight -maxdepth 4 -type f -print; exit 1; }
+          test -f scripts/player/player.gd || { echo "::error::Active scripts/player/player.gd not found"; exit 1; }
+          if patch --dry-run -p1 < "$FLASHLIGHT_PATCH"; then
+            PATCH_STRIP=1
+          elif patch --dry-run -p0 < "$FLASHLIGHT_PATCH"; then
+            PATCH_STRIP=0
+          else
+            echo "::error::Flashlight patch does not apply to the active player.gd after overlays"
+            exit 1
+          fi
+          patch -p"$PATCH_STRIP" < "$FLASHLIGHT_PATCH"
+          grep -q "_setup_beam" scripts/player/player.gd
+          grep -q "TORCH_SHADOWS" scripts/player/player.gd
+          echo "Applied flashlight patch to the final active player.gd."
           test -d addons || mkdir -p addons
           NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
           wget -q "https://github.com/foxssake/netfox/releases/download/v1.49.12/netfox.noray.v1.49.12.zip" -O "$NORAY_ZIP"
@@ -356,6 +377,27 @@ jobs:
           grep -q 'Light_Housing' scripts/levels/garage_lobby.gd
           grep -q 'emission_texture' scripts/levels/lobby_materials.gd
           echo "Applied 13 ceiling/light/locker PBR PNGs and merged only the PBR script changes."
+          # Apply the flashlight patch LAST so it targets the active player.gd after every overlay.
+          FLASHLIGHT_ZIP="./echo-hunt-flashlight.zip"
+          test -s "$FLASHLIGHT_ZIP" || { echo "::error::Missing $FLASHLIGHT_ZIP"; exit 1; }
+          mkdir -p /tmp/eh-flashlight
+          unzip -tq "$FLASHLIGHT_ZIP"
+          unzip -q "$FLASHLIGHT_ZIP" -d /tmp/eh-flashlight
+          FLASHLIGHT_PATCH=$(find /tmp/eh-flashlight -type f -name 'flashlight-player.patch' -print -quit)
+          test -n "$FLASHLIGHT_PATCH" || { echo "::error::flashlight-player.patch not found in $FLASHLIGHT_ZIP"; find /tmp/eh-flashlight -maxdepth 4 -type f -print; exit 1; }
+          test -f scripts/player/player.gd || { echo "::error::Active scripts/player/player.gd not found"; exit 1; }
+          if patch --dry-run -p1 < "$FLASHLIGHT_PATCH"; then
+            PATCH_STRIP=1
+          elif patch --dry-run -p0 < "$FLASHLIGHT_PATCH"; then
+            PATCH_STRIP=0
+          else
+            echo "::error::Flashlight patch does not apply to the active player.gd after overlays"
+            exit 1
+          fi
+          patch -p"$PATCH_STRIP" < "$FLASHLIGHT_PATCH"
+          grep -q "_setup_beam" scripts/player/player.gd
+          grep -q "TORCH_SHADOWS" scripts/player/player.gd
+          echo "Applied flashlight patch to the final active player.gd."
           test -d addons || mkdir -p addons
           NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
           wget -q "https://github.com/foxssake/netfox/releases/download/v1.49.12/netfox.noray.v1.49.12.zip" -O "$NORAY_ZIP"
