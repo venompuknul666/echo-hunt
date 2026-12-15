@@ -96,6 +96,20 @@ jobs:
           rsync -a /tmp/eh-ui-perf/scripts/ ./scripts/
           rsync -a /tmp/eh-ui-perf/tests/ ./tests/
           echo "Applied UI/performance overlay after visual and network overlays."
+          PBR_ZIP="./echo-hunt-ceiling-pbr.zip"
+          test -s "$PBR_ZIP" || { echo "::error::Missing $PBR_ZIP"; exit 1; }
+          mkdir -p /tmp/eh-pbr
+          unzip -tq "$PBR_ZIP"
+          unzip -q "$PBR_ZIP" -d /tmp/eh-pbr
+          echo "PBR archive entries:"
+          find /tmp/eh-pbr -type f | sort
+          test -f /tmp/eh-pbr/scripts/levels/garage_lobby.gd
+          test -f /tmp/eh-pbr/scripts/levels/lobby_materials.gd
+          echo "PBR garage_lobby.gd diff against active UI/performance version:"
+          diff -u scripts/levels/garage_lobby.gd /tmp/eh-pbr/scripts/levels/garage_lobby.gd || true
+          echo "PBR lobby_materials.gd diff against active UI/performance version:"
+          diff -u scripts/levels/lobby_materials.gd /tmp/eh-pbr/scripts/levels/lobby_materials.gd || true
+          echo "Inspected PBR overlay after UI/performance overlay; no files replaced in this diagnostic step."
           test -d addons || mkdir -p addons
           NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
           wget -q "https://github.com/foxssake/netfox/releases/download/v1.49.12/netfox.noray.v1.49.12.zip" -O "$NORAY_ZIP"
@@ -256,6 +270,20 @@ jobs:
           rsync -a /tmp/eh-ui-perf/scripts/ ./scripts/
           rsync -a /tmp/eh-ui-perf/tests/ ./tests/
           echo "Applied UI/performance overlay after visual and network overlays."
+          PBR_ZIP="./echo-hunt-ceiling-pbr.zip"
+          test -s "$PBR_ZIP" || { echo "::error::Missing $PBR_ZIP"; exit 1; }
+          mkdir -p /tmp/eh-pbr
+          unzip -tq "$PBR_ZIP"
+          unzip -q "$PBR_ZIP" -d /tmp/eh-pbr
+          echo "PBR archive entries:"
+          find /tmp/eh-pbr -type f | sort
+          test -f /tmp/eh-pbr/scripts/levels/garage_lobby.gd
+          test -f /tmp/eh-pbr/scripts/levels/lobby_materials.gd
+          echo "PBR garage_lobby.gd diff against active UI/performance version:"
+          diff -u scripts/levels/garage_lobby.gd /tmp/eh-pbr/scripts/levels/garage_lobby.gd || true
+          echo "PBR lobby_materials.gd diff against active UI/performance version:"
+          diff -u scripts/levels/lobby_materials.gd /tmp/eh-pbr/scripts/levels/lobby_materials.gd || true
+          echo "Inspected PBR overlay after UI/performance overlay; no files replaced in this diagnostic step."
           test -d addons || mkdir -p addons
           NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
           wget -q "https://github.com/foxssake/netfox/releases/download/v1.49.12/netfox.noray.v1.49.12.zip" -O "$NORAY_ZIP"
