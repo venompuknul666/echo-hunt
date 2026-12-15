@@ -98,18 +98,33 @@ jobs:
           echo "Applied UI/performance overlay after visual and network overlays."
           PBR_ZIP="./echo-hunt-ceiling-pbr.zip"
           test -s "$PBR_ZIP" || { echo "::error::Missing $PBR_ZIP"; exit 1; }
-          mkdir -p /tmp/eh-pbr
+          mkdir -p /tmp/eh-pbr assets/textures/lobby
           unzip -tq "$PBR_ZIP"
           unzip -q "$PBR_ZIP" -d /tmp/eh-pbr
-          echo "PBR archive entries:"
-          find /tmp/eh-pbr -type f | sort
           test -f /tmp/eh-pbr/scripts/levels/garage_lobby.gd
           test -f /tmp/eh-pbr/scripts/levels/lobby_materials.gd
-          echo "PBR garage_lobby.gd diff against active UI/performance version:"
-          diff -u scripts/levels/garage_lobby.gd /tmp/eh-pbr/scripts/levels/garage_lobby.gd || true
-          echo "PBR lobby_materials.gd diff against active UI/performance version:"
-          diff -u scripts/levels/lobby_materials.gd /tmp/eh-pbr/scripts/levels/lobby_materials.gd || true
-          echo "Inspected PBR overlay after UI/performance overlay; no files replaced in this diagnostic step."
+          test -f /tmp/eh-pbr/assets/textures/lobby/Ceiling_Beams_BaseColor.png
+          test -f /tmp/eh-pbr/assets/textures/lobby/Light_Diffuser_Emission.png
+          test -f /tmp/eh-pbr/assets/textures/lobby/Light_Housing_BaseColor.png
+          test -f /tmp/eh-pbr/assets/textures/lobby/Metal_Lockers_BaseColor.png
+          # Merge only the PBR hunks into the active UI/performance scripts.
+          # This preserves all unrelated fixes from the later overlay.
+          diff -u --label a/scripts/levels/garage_lobby.gd --label b/scripts/levels/garage_lobby.gd scripts/levels/garage_lobby.gd /tmp/eh-pbr/scripts/levels/garage_lobby.gd > /tmp/garage-pbr.patch || test "$?" -eq 1
+          patch --dry-run -p1 < /tmp/garage-pbr.patch
+          patch -p1 < /tmp/garage-pbr.patch
+          diff -u --label a/scripts/levels/lobby_materials.gd --label b/scripts/levels/lobby_materials.gd scripts/levels/lobby_materials.gd /tmp/eh-pbr/scripts/levels/lobby_materials.gd > /tmp/materials-pbr.patch || test "$?" -eq 1
+          patch --dry-run -p1 < /tmp/materials-pbr.patch
+          patch -p1 < /tmp/materials-pbr.patch
+          # Copy source PNGs only; Godot 4.7.2 must generate fresh .import metadata.
+          find /tmp/eh-pbr/assets/textures/lobby -maxdepth 1 -type f -name '*.png' -exec cp -f {} assets/textures/lobby/ \;
+          test "$(find /tmp/eh-pbr/assets/textures/lobby -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 13
+          grep -q 'const HOUSING' scripts/levels/garage_lobby.gd
+          grep -q 'M.apply(self, LED, diffuser, 2.5)' scripts/levels/garage_lobby.gd
+          grep -q 'Ceiling_Beams' scripts/levels/garage_lobby.gd
+          grep -q 'Metal_Lockers' scripts/levels/garage_lobby.gd
+          grep -q 'Light_Housing' scripts/levels/garage_lobby.gd
+          grep -q 'emission_texture' scripts/levels/lobby_materials.gd
+          echo "Applied 13 ceiling/light/locker PBR PNGs and merged only the PBR script changes."
           test -d addons || mkdir -p addons
           NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
           wget -q "https://github.com/foxssake/netfox/releases/download/v1.49.12/netfox.noray.v1.49.12.zip" -O "$NORAY_ZIP"
@@ -272,18 +287,33 @@ jobs:
           echo "Applied UI/performance overlay after visual and network overlays."
           PBR_ZIP="./echo-hunt-ceiling-pbr.zip"
           test -s "$PBR_ZIP" || { echo "::error::Missing $PBR_ZIP"; exit 1; }
-          mkdir -p /tmp/eh-pbr
+          mkdir -p /tmp/eh-pbr assets/textures/lobby
           unzip -tq "$PBR_ZIP"
           unzip -q "$PBR_ZIP" -d /tmp/eh-pbr
-          echo "PBR archive entries:"
-          find /tmp/eh-pbr -type f | sort
           test -f /tmp/eh-pbr/scripts/levels/garage_lobby.gd
           test -f /tmp/eh-pbr/scripts/levels/lobby_materials.gd
-          echo "PBR garage_lobby.gd diff against active UI/performance version:"
-          diff -u scripts/levels/garage_lobby.gd /tmp/eh-pbr/scripts/levels/garage_lobby.gd || true
-          echo "PBR lobby_materials.gd diff against active UI/performance version:"
-          diff -u scripts/levels/lobby_materials.gd /tmp/eh-pbr/scripts/levels/lobby_materials.gd || true
-          echo "Inspected PBR overlay after UI/performance overlay; no files replaced in this diagnostic step."
+          test -f /tmp/eh-pbr/assets/textures/lobby/Ceiling_Beams_BaseColor.png
+          test -f /tmp/eh-pbr/assets/textures/lobby/Light_Diffuser_Emission.png
+          test -f /tmp/eh-pbr/assets/textures/lobby/Light_Housing_BaseColor.png
+          test -f /tmp/eh-pbr/assets/textures/lobby/Metal_Lockers_BaseColor.png
+          # Merge only the PBR hunks into the active UI/performance scripts.
+          # This preserves all unrelated fixes from the later overlay.
+          diff -u --label a/scripts/levels/garage_lobby.gd --label b/scripts/levels/garage_lobby.gd scripts/levels/garage_lobby.gd /tmp/eh-pbr/scripts/levels/garage_lobby.gd > /tmp/garage-pbr.patch || test "$?" -eq 1
+          patch --dry-run -p1 < /tmp/garage-pbr.patch
+          patch -p1 < /tmp/garage-pbr.patch
+          diff -u --label a/scripts/levels/lobby_materials.gd --label b/scripts/levels/lobby_materials.gd scripts/levels/lobby_materials.gd /tmp/eh-pbr/scripts/levels/lobby_materials.gd > /tmp/materials-pbr.patch || test "$?" -eq 1
+          patch --dry-run -p1 < /tmp/materials-pbr.patch
+          patch -p1 < /tmp/materials-pbr.patch
+          # Copy source PNGs only; Godot 4.7.2 must generate fresh .import metadata.
+          find /tmp/eh-pbr/assets/textures/lobby -maxdepth 1 -type f -name '*.png' -exec cp -f {} assets/textures/lobby/ \;
+          test "$(find /tmp/eh-pbr/assets/textures/lobby -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 13
+          grep -q 'const HOUSING' scripts/levels/garage_lobby.gd
+          grep -q 'M.apply(self, LED, diffuser, 2.5)' scripts/levels/garage_lobby.gd
+          grep -q 'Ceiling_Beams' scripts/levels/garage_lobby.gd
+          grep -q 'Metal_Lockers' scripts/levels/garage_lobby.gd
+          grep -q 'Light_Housing' scripts/levels/garage_lobby.gd
+          grep -q 'emission_texture' scripts/levels/lobby_materials.gd
+          echo "Applied 13 ceiling/light/locker PBR PNGs and merged only the PBR script changes."
           test -d addons || mkdir -p addons
           NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
           wget -q "https://github.com/foxssake/netfox/releases/download/v1.49.12/netfox.noray.v1.49.12.zip" -O "$NORAY_ZIP"
