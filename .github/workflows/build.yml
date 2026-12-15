@@ -162,6 +162,48 @@ jobs:
           ! grep -E "SCRIPT ERROR|Parse Error" check.log
       - name: Run all tests (sequential)
         run: |
+          cat > tests/ceiling_pbr_test.gd <<'GDSCRIPT'
+          extends SceneTree
+          var fails := 0
+          func _initialize() -> void:
+            call_deferred("_run")
+          func _check(ok: bool, label: String) -> void:
+            if ok:
+              print("OK ", label)
+            else:
+              print("FAIL ", label)
+              fails += 1
+          func _run() -> void:
+            var names := [
+              "Ceiling_Beams_BaseColor.png", "Ceiling_Beams_Normal.png", "Ceiling_Beams_Roughness.png",
+              "Light_Diffuser_BaseColor.png", "Light_Diffuser_Normal.png", "Light_Diffuser_Roughness.png", "Light_Diffuser_Emission.png",
+              "Light_Housing_BaseColor.png", "Light_Housing_Normal.png", "Light_Housing_Roughness.png",
+              "Metal_Lockers_BaseColor.png", "Metal_Lockers_Normal.png", "Metal_Lockers_Roughness.png"
+            ]
+            for name in names:
+              var tex = load("res://assets/textures/lobby/" + name)
+              _check(tex is Texture2D, "texture imports: " + name)
+            var helper = load("res://scripts/levels/lobby_materials.gd")
+            var beams: StandardMaterial3D = helper.pbr("Ceiling_Beams", 1.0)
+            var housing: StandardMaterial3D = helper.pbr("Light_Housing", 0.5)
+            var lockers: StandardMaterial3D = helper.pbr("Metal_Lockers", 1.0)
+            var diffuser: StandardMaterial3D = helper.pbr("Light_Diffuser", 1.0, Color.WHITE, 0.0, "Light_Diffuser_Emission", 2.5)
+            for pair in [[beams, "beams"], [housing, "housing"], [lockers, "lockers"], [diffuser, "diffuser"]]:
+              var mat: StandardMaterial3D = pair[0]
+              var label: String = pair[1]
+              _check(mat.albedo_texture != null, label + " BaseColor assigned")
+              _check(mat.normal_texture != null, label + " Normal assigned")
+              _check(mat.roughness_texture != null, label + " Roughness assigned")
+              _check(is_zero_approx(mat.metallic), label + " metallic is zero")
+            _check(diffuser.emission_enabled and diffuser.emission_texture != null, "diffuser emission map assigned")
+            _check(is_equal_approx(diffuser.emission_energy_multiplier, 2.5), "diffuser emission energy is 2.5")
+            var garage := FileAccess.get_file_as_string("res://scripts/levels/garage_lobby.gd")
+            _check(garage.contains("const HOUSING"), "separate light housing color key")
+            _check(garage.contains("M.apply(self, LED, diffuser, 2.5)"), "diffuser material applied")
+            _check(garage.contains("Ceiling_Beams") and garage.contains("Metal_Lockers"), "beam and locker materials applied")
+            print("FAILS: ", fails)
+            quit(1 if fails > 0 else 0)
+          GDSCRIPT
           fail=0
           cnt() { grep -c "$@" 2>/dev/null || true; }
           run() {
@@ -186,7 +228,7 @@ jobs:
               echo "RESULT $t: PASSED ($ok checks OK)"
             fi
           }
-          for t in door_test equip2_test equip3_test grid_test hide_capacity_test hide_test item_test garage_test new_items_test sw_test touch_test walk_test net_lobby_test spawn_test lobby_visual_test lobby_button_test; do
+          for t in door_test equip2_test equip3_test grid_test hide_capacity_test hide_test item_test garage_test new_items_test sw_test touch_test walk_test net_lobby_test spawn_test lobby_visual_test ceiling_pbr_test lobby_button_test; do
             run $t $GODOT --headless --script
           done
           for t in photo_test projector_test; do
