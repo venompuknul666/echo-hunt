@@ -12,6 +12,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          cp tests/garage_shots.gd /tmp/garage_shots.gd
           ZIP="./echo-hunt-garage-lobby-fixed.zip"
           test -f "$ZIP" || { echo "::error::Missing $ZIP"; exit 1; }
           mkdir -p /tmp/eh-project
@@ -146,6 +147,9 @@ jobs:
           grep -q "_setup_beam" scripts/player/player.gd
           grep -q "TORCH_SHADOWS" scripts/player/player.gd
           echo "Applied flashlight patch to the final active player.gd."
+          mkdir -p tests
+          cp /tmp/garage_shots.gd tests/garage_shots.gd
+          echo "Restored screenshot script after project ZIP overlays."
           test -d addons || mkdir -p addons
           NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
           wget -q "https://github.com/foxssake/netfox/releases/download/v1.49.12/netfox.noray.v1.49.12.zip" -O "$NORAY_ZIP"
@@ -256,6 +260,32 @@ jobs:
             run $t xvfb-run -a -s "-screen 0 1280x720x24" $GODOT --resolution 1280x720 --script
           done
           exit $fail
+      - name: Render garage screenshots (Xvfb)
+        if: always()
+        continue-on-error: true
+        run: |
+          set +e
+          mkdir -p garage-screenshots
+          sudo apt-get install -y -qq mesa-vulkan-drivers libvulkan1 > /dev/null 2>&1
+          shoot() {
+            SHOT_DIR=garage-screenshots xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --resolution 1280x720 --rendering-driver "$1" --script tests/garage_shots.gd 2>&1 | tee -a garage-screenshots/render.log
+            return ${PIPESTATUS[0]}
+          }
+          echo "=== Vulkan / Mobile renderer attempt ===" > garage-screenshots/render.log
+          shoot vulkan
+          if [ "$(find garage-screenshots -maxdepth 1 -name '*.png' | wc -l)" -lt 8 ]; then
+            echo "=== Vulkan produced fewer than 8 valid PNGs; retrying with OpenGL Compatibility (not identical to Android) ===" | tee -a garage-screenshots/render.log
+            rm -f garage-screenshots/*.png
+            shoot opengl3
+          fi
+          count=$(find garage-screenshots -maxdepth 1 -name '*.png' | wc -l)
+          echo "Final PNG count: $count / 8" | tee -a garage-screenshots/render.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: garage-screenshots
+          path: garage-screenshots/
+          if-no-files-found: warn
   android:
     runs-on: ubuntu-latest
     steps:
