@@ -294,11 +294,23 @@ jobs:
               echo "RESULT $t: PASSED ($ok checks OK)"
             fi
           }
-          for t in door_test equip2_test equip3_test grid_test hide_capacity_test hide_test item_test garage_test graphics_test new_items_test sw_test touch_test walk_test net_lobby_test spawn_test lobby_visual_test ceiling_pbr_test lobby_button_test; do
-            run $t $GODOT --headless --script
-          done
-          for t in photo_test projector_test; do
-            run $t xvfb-run -a -s "-screen 0 1280x720x24" $GODOT --resolution 1280x720 --script
+          test_dir="tests"
+          mapfile -t test_files < <(find "$test_dir" -maxdepth 1 -type f -name '*_test.gd' -printf '%f\n' | sort)
+          if [ "${#test_files[@]}" -eq 0 ]; then
+            echo "::error::No *_test.gd files found in $test_dir"
+            exit 1
+          fi
+          echo "Discovered ${#test_files[@]} test scripts."
+          for file in "${test_files[@]}"; do
+            t="${file%.gd}"
+            case "$t" in
+              photo_test|projector_test)
+                run "$t" xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --resolution 1280x720 --script
+                ;;
+              *)
+                run "$t" "$GODOT" --headless --script
+                ;;
+            esac
           done
           exit $fail
       - name: Render garage screenshots (Xvfb)
