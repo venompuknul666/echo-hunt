@@ -13,7 +13,7 @@ jobs:
         run: |
           set -euo pipefail
           cp tests/garage_shots.gd /tmp/garage_shots.gd
-          ZIP="./echo-hunt-garage-lobby-fixed.zip"
+          ZIP="./archive/legacy-overlays/echo-hunt-garage-lobby-fixed.zip"
           test -f "$ZIP" || { echo "::error::Missing $ZIP"; exit 1; }
           mkdir -p /tmp/eh-project
           unzip -q "$ZIP" -d /tmp/eh-project
@@ -23,7 +23,7 @@ jobs:
           rsync -a --delete --exclude='.git/' --exclude='.github/' --exclude='*.zip' --exclude='addons/' "$PROJECT_ROOT"/ ./
           test -f project.godot
           echo "Restored project archive while preserving repository addons/: $ZIP"
-          STAGE_ZIP="./echo-hunt-stage-a-lobby-v2.zip"
+          STAGE_ZIP="./archive/legacy-overlays/echo-hunt-stage-a-lobby-v2.zip"
           test -f "$STAGE_ZIP" || { echo "::error::Missing $STAGE_ZIP"; exit 1; }
           mkdir -p /tmp/eh-stage-a
           unzip -q "$STAGE_ZIP" -d /tmp/eh-stage-a
@@ -39,7 +39,7 @@ jobs:
           grep -q 'NetworkManager=.*network_manager.gd' project.godot
           grep -q 'permissions/internet=true' export_presets.cfg
           echo "Applied Stage A v2 overlay without replacing the base game archive."
-          STAGE_B1_ZIP="./echo-hunt-stage-b1.zip"
+          STAGE_B1_ZIP="./archive/legacy-overlays/echo-hunt-stage-b1.zip"
           test -f "$STAGE_B1_ZIP" || { echo "::error::Missing $STAGE_B1_ZIP"; exit 1; }
           mkdir -p /tmp/eh-stage-b1
           unzip -q "$STAGE_B1_ZIP" -d /tmp/eh-stage-b1
@@ -49,7 +49,7 @@ jobs:
           rsync -a /tmp/eh-stage-b1/scripts/ ./scripts/
           rsync -a /tmp/eh-stage-b1/tests/ ./tests/
           echo "Applied Stage B1 overlay."
-          CAMERA_FIX_ZIP="./echo-hunt-b1-camera-fix.zip"
+          CAMERA_FIX_ZIP="./archive/legacy-overlays/echo-hunt-b1-camera-fix.zip"
           test -f "$CAMERA_FIX_ZIP" || { echo "::error::Missing $CAMERA_FIX_ZIP"; exit 1; }
           mkdir -p /tmp/eh-camera-fix
           unzip -q "$CAMERA_FIX_ZIP" -d /tmp/eh-camera-fix
@@ -58,7 +58,7 @@ jobs:
           rsync -a /tmp/eh-camera-fix/scripts/ ./scripts/
           rsync -a /tmp/eh-camera-fix/tests/ ./tests/
           echo "Applied B1 camera fix overlay."
-          DIAG_ZIP="./echo-hunt-stage-a-diag.zip"
+          DIAG_ZIP="./archive/legacy-overlays/echo-hunt-stage-a-diag.zip"
           test -f "$DIAG_ZIP" || { echo "::error::Missing $DIAG_ZIP"; exit 1; }
           mkdir -p /tmp/eh-diag
           unzip -q "$DIAG_ZIP" scripts/ui/lobby_menu.gd tests/net_lobby_test.gd -d /tmp/eh-diag
@@ -66,7 +66,7 @@ jobs:
           rsync -a /tmp/eh-diag/scripts/ui/lobby_menu.gd ./scripts/ui/lobby_menu.gd
           rsync -a /tmp/eh-diag/tests/net_lobby_test.gd ./tests/net_lobby_test.gd
           echo "Applied diagnostic lobby overlay (lobby_menu.gd, net_lobby_test.gd only)."
-          VISUAL_ZIP="./echo-hunt-lobby-visual.zip"
+          VISUAL_ZIP="./archive/legacy-overlays/echo-hunt-lobby-visual.zip"
           test -f "$VISUAL_ZIP" || { echo "::error::Missing $VISUAL_ZIP"; exit 1; }
           mkdir -p /tmp/eh-lobby-visual
           unzip -q "$VISUAL_ZIP" -d /tmp/eh-lobby-visual
@@ -82,14 +82,14 @@ jobs:
           cp /tmp/eh-lobby-visual/scripts/levels/lobby_exterior.gd scripts/levels/lobby_exterior.gd
           cp /tmp/eh-lobby-visual/tests/lobby_visual_test.gd tests/lobby_visual_test.gd
           echo "Applied lobby visual overlay: PBR textures and garage scripts."
-          NETDIAG_ZIP="./echo-hunt-net-diag.zip"
+          NETDIAG_ZIP="./archive/legacy-overlays/echo-hunt-net-diag.zip"
           test -f "$NETDIAG_ZIP" || { echo "::error::Missing $NETDIAG_ZIP"; exit 1; }
           mkdir -p /tmp/eh-netdiag
           unzip -q "$NETDIAG_ZIP" scripts/net/network_manager.gd -d /tmp/eh-netdiag
           grep -q "NET-DIAG" /tmp/eh-netdiag/scripts/net/network_manager.gd
           rsync -a /tmp/eh-netdiag/scripts/net/network_manager.gd ./scripts/net/network_manager.gd
           echo "Applied net-diag overlay (network_manager.gd only)."
-          UIPERF_ZIP="./echo-hunt-ui-perf-fixed.zip"
+          UIPERF_ZIP="./archive/legacy-overlays/echo-hunt-ui-perf-fixed.zip"
           test -f "$UIPERF_ZIP" || { echo "::error::Missing $UIPERF_ZIP"; exit 1; }
           mkdir -p /tmp/eh-ui-perf
           unzip -q "$UIPERF_ZIP" scripts/levels/garage_lobby.gd scripts/levels/lobby_exterior.gd scripts/levels/lobby_materials.gd scripts/ui/lobby_menu.gd tests/lobby_button_test.gd -d /tmp/eh-ui-perf
@@ -97,7 +97,7 @@ jobs:
           rsync -a /tmp/eh-ui-perf/scripts/ ./scripts/
           rsync -a /tmp/eh-ui-perf/tests/ ./tests/
           echo "Applied UI/performance overlay after visual and network overlays."
-          PBR_ZIP="./echo-hunt-ceiling-pbr.zip"
+          PBR_ZIP="./archive/legacy-overlays/echo-hunt-ceiling-pbr.zip"
           test -s "$PBR_ZIP" || { echo "::error::Missing $PBR_ZIP"; exit 1; }
           mkdir -p /tmp/eh-pbr assets/textures/lobby
           unzip -tq "$PBR_ZIP"
@@ -127,7 +127,7 @@ jobs:
           grep -q 'emission_texture' scripts/levels/lobby_materials.gd
           echo "Applied 13 ceiling/light/locker PBR PNGs and merged only the PBR script changes."
           # Apply the flashlight patch LAST so it targets the active player.gd after every overlay.
-          FLASHLIGHT_ZIP="./echo-hunt-flashlight.zip"
+          FLASHLIGHT_ZIP="./archive/legacy-overlays/echo-hunt-flashlight.zip"
           test -s "$FLASHLIGHT_ZIP" || { echo "::error::Missing $FLASHLIGHT_ZIP"; exit 1; }
           mkdir -p /tmp/eh-flashlight
           unzip -tq "$FLASHLIGHT_ZIP"
@@ -148,7 +148,7 @@ jobs:
           grep -q "TORCH_SHADOWS" scripts/player/player.gd
           echo "Applied flashlight patch to the final active player.gd."
           # Settings / graphics tiers / textures update: applied AFTER the flashlight patch.
-          SETTINGS_ZIP="./echo-hunt-settings-update.zip"
+          SETTINGS_ZIP="./updates/echo-hunt-settings-update.zip"
           test -s "$SETTINGS_ZIP" || { echo "::error::Missing $SETTINGS_ZIP"; exit 1; }
           rm -rf /tmp/eh-settings && mkdir -p /tmp/eh-settings
           unzip -tq "$SETTINGS_ZIP"
@@ -160,7 +160,7 @@ jobs:
           cp -f /tmp/eh-settings/scripts/core/*.gd scripts/core/
           cp -f /tmp/eh-settings/scripts/ui/*.gd scripts/ui/
           cp -f /tmp/eh-settings/scripts/levels/*.gd scripts/levels/
-          for TZ in ./echo-hunt-settings-textures-*.zip; do
+          for TZ in ./updates/echo-hunt-settings-textures-*.zip; do
             test -s "$TZ" || { echo "::error::Missing texture ZIP $TZ"; exit 1; }
             unzip -tq "$TZ"
             unzip -qo "$TZ" -d /tmp/eh-settings
@@ -343,7 +343,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ZIP="./echo-hunt-garage-lobby-fixed.zip"
+          ZIP="./archive/legacy-overlays/echo-hunt-garage-lobby-fixed.zip"
           test -f "$ZIP" || { echo "::error::Missing $ZIP"; exit 1; }
           mkdir -p /tmp/eh-project
           unzip -q "$ZIP" -d /tmp/eh-project
@@ -353,7 +353,7 @@ jobs:
           rsync -a --delete --exclude='.git/' --exclude='.github/' --exclude='*.zip' --exclude='addons/' "$PROJECT_ROOT"/ ./
           test -f project.godot
           echo "Restored project archive while preserving repository addons/: $ZIP"
-          STAGE_ZIP="./echo-hunt-stage-a-lobby-v2.zip"
+          STAGE_ZIP="./archive/legacy-overlays/echo-hunt-stage-a-lobby-v2.zip"
           test -f "$STAGE_ZIP" || { echo "::error::Missing $STAGE_ZIP"; exit 1; }
           mkdir -p /tmp/eh-stage-a
           unzip -q "$STAGE_ZIP" -d /tmp/eh-stage-a
@@ -369,7 +369,7 @@ jobs:
           grep -q 'NetworkManager=.*network_manager.gd' project.godot
           grep -q 'permissions/internet=true' export_presets.cfg
           echo "Applied Stage A v2 overlay without replacing the base game archive."
-          STAGE_B1_ZIP="./echo-hunt-stage-b1.zip"
+          STAGE_B1_ZIP="./archive/legacy-overlays/echo-hunt-stage-b1.zip"
           test -f "$STAGE_B1_ZIP" || { echo "::error::Missing $STAGE_B1_ZIP"; exit 1; }
           mkdir -p /tmp/eh-stage-b1
           unzip -q "$STAGE_B1_ZIP" -d /tmp/eh-stage-b1
@@ -379,7 +379,7 @@ jobs:
           rsync -a /tmp/eh-stage-b1/scripts/ ./scripts/
           rsync -a /tmp/eh-stage-b1/tests/ ./tests/
           echo "Applied Stage B1 overlay."
-          CAMERA_FIX_ZIP="./echo-hunt-b1-camera-fix.zip"
+          CAMERA_FIX_ZIP="./archive/legacy-overlays/echo-hunt-b1-camera-fix.zip"
           test -f "$CAMERA_FIX_ZIP" || { echo "::error::Missing $CAMERA_FIX_ZIP"; exit 1; }
           mkdir -p /tmp/eh-camera-fix
           unzip -q "$CAMERA_FIX_ZIP" -d /tmp/eh-camera-fix
@@ -388,7 +388,7 @@ jobs:
           rsync -a /tmp/eh-camera-fix/scripts/ ./scripts/
           rsync -a /tmp/eh-camera-fix/tests/ ./tests/
           echo "Applied B1 camera fix overlay."
-          DIAG_ZIP="./echo-hunt-stage-a-diag.zip"
+          DIAG_ZIP="./archive/legacy-overlays/echo-hunt-stage-a-diag.zip"
           test -f "$DIAG_ZIP" || { echo "::error::Missing $DIAG_ZIP"; exit 1; }
           mkdir -p /tmp/eh-diag
           unzip -q "$DIAG_ZIP" scripts/ui/lobby_menu.gd tests/net_lobby_test.gd -d /tmp/eh-diag
@@ -396,7 +396,7 @@ jobs:
           rsync -a /tmp/eh-diag/scripts/ui/lobby_menu.gd ./scripts/ui/lobby_menu.gd
           rsync -a /tmp/eh-diag/tests/net_lobby_test.gd ./tests/net_lobby_test.gd
           echo "Applied diagnostic lobby overlay (lobby_menu.gd, net_lobby_test.gd only)."
-          VISUAL_ZIP="./echo-hunt-lobby-visual.zip"
+          VISUAL_ZIP="./archive/legacy-overlays/echo-hunt-lobby-visual.zip"
           test -f "$VISUAL_ZIP" || { echo "::error::Missing $VISUAL_ZIP"; exit 1; }
           mkdir -p /tmp/eh-lobby-visual
           unzip -q "$VISUAL_ZIP" -d /tmp/eh-lobby-visual
@@ -412,14 +412,14 @@ jobs:
           cp /tmp/eh-lobby-visual/scripts/levels/lobby_exterior.gd scripts/levels/lobby_exterior.gd
           cp /tmp/eh-lobby-visual/tests/lobby_visual_test.gd tests/lobby_visual_test.gd
           echo "Applied lobby visual overlay: PBR textures and garage scripts."
-          NETDIAG_ZIP="./echo-hunt-net-diag.zip"
+          NETDIAG_ZIP="./archive/legacy-overlays/echo-hunt-net-diag.zip"
           test -f "$NETDIAG_ZIP" || { echo "::error::Missing $NETDIAG_ZIP"; exit 1; }
           mkdir -p /tmp/eh-netdiag
           unzip -q "$NETDIAG_ZIP" scripts/net/network_manager.gd -d /tmp/eh-netdiag
           grep -q "NET-DIAG" /tmp/eh-netdiag/scripts/net/network_manager.gd
           rsync -a /tmp/eh-netdiag/scripts/net/network_manager.gd ./scripts/net/network_manager.gd
           echo "Applied net-diag overlay (network_manager.gd only)."
-          UIPERF_ZIP="./echo-hunt-ui-perf-fixed.zip"
+          UIPERF_ZIP="./archive/legacy-overlays/echo-hunt-ui-perf-fixed.zip"
           test -f "$UIPERF_ZIP" || { echo "::error::Missing $UIPERF_ZIP"; exit 1; }
           mkdir -p /tmp/eh-ui-perf
           unzip -q "$UIPERF_ZIP" scripts/levels/garage_lobby.gd scripts/levels/lobby_exterior.gd scripts/levels/lobby_materials.gd scripts/ui/lobby_menu.gd tests/lobby_button_test.gd -d /tmp/eh-ui-perf
@@ -427,7 +427,7 @@ jobs:
           rsync -a /tmp/eh-ui-perf/scripts/ ./scripts/
           rsync -a /tmp/eh-ui-perf/tests/ ./tests/
           echo "Applied UI/performance overlay after visual and network overlays."
-          PBR_ZIP="./echo-hunt-ceiling-pbr.zip"
+          PBR_ZIP="./archive/legacy-overlays/echo-hunt-ceiling-pbr.zip"
           test -s "$PBR_ZIP" || { echo "::error::Missing $PBR_ZIP"; exit 1; }
           mkdir -p /tmp/eh-pbr assets/textures/lobby
           unzip -tq "$PBR_ZIP"
@@ -457,7 +457,7 @@ jobs:
           grep -q 'emission_texture' scripts/levels/lobby_materials.gd
           echo "Applied 13 ceiling/light/locker PBR PNGs and merged only the PBR script changes."
           # Apply the flashlight patch LAST so it targets the active player.gd after every overlay.
-          FLASHLIGHT_ZIP="./echo-hunt-flashlight.zip"
+          FLASHLIGHT_ZIP="./archive/legacy-overlays/echo-hunt-flashlight.zip"
           test -s "$FLASHLIGHT_ZIP" || { echo "::error::Missing $FLASHLIGHT_ZIP"; exit 1; }
           mkdir -p /tmp/eh-flashlight
           unzip -tq "$FLASHLIGHT_ZIP"
@@ -478,7 +478,7 @@ jobs:
           grep -q "TORCH_SHADOWS" scripts/player/player.gd
           echo "Applied flashlight patch to the final active player.gd."
           # Settings / graphics tiers / textures update: applied AFTER the flashlight patch.
-          SETTINGS_ZIP="./echo-hunt-settings-update.zip"
+          SETTINGS_ZIP="./updates/echo-hunt-settings-update.zip"
           test -s "$SETTINGS_ZIP" || { echo "::error::Missing $SETTINGS_ZIP"; exit 1; }
           rm -rf /tmp/eh-settings && mkdir -p /tmp/eh-settings
           unzip -tq "$SETTINGS_ZIP"
@@ -490,7 +490,7 @@ jobs:
           cp -f /tmp/eh-settings/scripts/core/*.gd scripts/core/
           cp -f /tmp/eh-settings/scripts/ui/*.gd scripts/ui/
           cp -f /tmp/eh-settings/scripts/levels/*.gd scripts/levels/
-          for TZ in ./echo-hunt-settings-textures-*.zip; do
+          for TZ in ./updates/echo-hunt-settings-textures-*.zip; do
             test -s "$TZ" || { echo "::error::Missing texture ZIP $TZ"; exit 1; }
             unzip -tq "$TZ"
             unzip -qo "$TZ" -d /tmp/eh-settings
