@@ -164,7 +164,29 @@ jobs:
           rsync -a /tmp/eh-graphics/tests/ ./tests/
           python3 - <<'PY'
           from pathlib import Path
+          import re
           project = Path("project.godot")
+          source = Path("/tmp/eh-graphics/PROJECT_GODOT_ADD.txt").read_text()
+          settings = [line.strip() for line in source.splitlines() if line.strip().startswith("reflections/")]
+          if len(settings) != 2:
+              raise SystemExit("Expected exactly two reflection-atlas settings in PROJECT_GODOT_ADD.txt; got " + repr(settings))
+          current = project.read_text()
+          for setting in settings:
+              key = setting.split("=", 1)[0]
+              pattern = re.compile(r"(?m)^" + re.escape(key) + r"=.*$")
+              if pattern.search(current):
+                  current = pattern.sub(setting, current, count=1)
+              elif "[rendering]" in current:
+                  current = current.replace("[rendering]", "[rendering]\\n" + setting, 1)
+              else:
+                  current = current.rstrip() + "\\n\\n[rendering]\\n" + setting + "\\n"
+          project.write_text(current)
+          for setting in settings:
+              if setting not in project.read_text():
+                  raise SystemExit("Failed to apply graphics project setting: " + setting)
+          print("Applied graphics project settings:", "; ".join(settings))
+          PY
+          grep -q 'GraphicsSettings=.*graphics_settings.gd' project.godot
           addition = Path("/tmp/eh-graphics/PROJECT_GODOT_ADD.txt").read_text().strip()
           if not addition:
               raise SystemExit("Graphics project settings file is empty")
@@ -478,7 +500,29 @@ jobs:
           rsync -a /tmp/eh-graphics/tests/ ./tests/
           python3 - <<'PY'
           from pathlib import Path
+          import re
           project = Path("project.godot")
+          source = Path("/tmp/eh-graphics/PROJECT_GODOT_ADD.txt").read_text()
+          settings = [line.strip() for line in source.splitlines() if line.strip().startswith("reflections/")]
+          if len(settings) != 2:
+              raise SystemExit("Expected exactly two reflection-atlas settings in PROJECT_GODOT_ADD.txt; got " + repr(settings))
+          current = project.read_text()
+          for setting in settings:
+              key = setting.split("=", 1)[0]
+              pattern = re.compile(r"(?m)^" + re.escape(key) + r"=.*$")
+              if pattern.search(current):
+                  current = pattern.sub(setting, current, count=1)
+              elif "[rendering]" in current:
+                  current = current.replace("[rendering]", "[rendering]\\n" + setting, 1)
+              else:
+                  current = current.rstrip() + "\\n\\n[rendering]\\n" + setting + "\\n"
+          project.write_text(current)
+          for setting in settings:
+              if setting not in project.read_text():
+                  raise SystemExit("Failed to apply graphics project setting: " + setting)
+          print("Applied graphics project settings:", "; ".join(settings))
+          PY
+          grep -q 'GraphicsSettings=.*graphics_settings.gd' project.godot
           addition = Path("/tmp/eh-graphics/PROJECT_GODOT_ADD.txt").read_text().strip()
           if not addition:
               raise SystemExit("Graphics project settings file is empty")
