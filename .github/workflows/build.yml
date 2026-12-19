@@ -302,7 +302,7 @@ jobs:
               echo "RESULT $t: PASSED ($ok checks OK)"
             fi
           }
-          for t in graphics_test door_test equip2_test equip3_test grid_test hide_capacity_test hide_test item_test garage_test new_items_test sw_test touch_test walk_test net_lobby_test spawn_test lobby_visual_test ceiling_pbr_test lobby_button_test; do
+          for t in settings_test graphics_test door_test equip2_test equip3_test grid_test hide_capacity_test hide_test item_test garage_test new_items_test sw_test touch_test walk_test net_lobby_test spawn_test lobby_visual_test ceiling_pbr_test lobby_button_test; do
             run $t $GODOT --headless --script
           done
           for t in photo_test projector_test; do
