@@ -188,6 +188,14 @@ jobs:
           PY
           test -f scripts/core/graphics_settings.gd
           echo "Applied graphics tiers overlay, textures, scripts, tests and project settings."
+          echo "=== SOURCE SNAPSHOT: graphics settings ==="
+          sed -n '1,260p' scripts/core/graphics_settings.gd
+          echo "=== SOURCE SNAPSHOT: lobby menu ==="
+          sed -n '1,360p' scripts/ui/lobby_menu.gd
+          echo "=== SOURCE SNAPSHOT: player input/camera ==="
+          grep -n -E 'sens|mouse|touch|rotate|camera|InputEvent' scripts/player/player.gd | head -100
+          echo "=== SOURCE SNAPSHOT: garage UI ==="
+          grep -n -E 'LobbyMenu|button|Button|graphics|settings|menu' scripts/levels/garage_lobby.gd | head -140
           mkdir -p tests
           cp /tmp/garage_shots.gd tests/garage_shots.gd
           echo "Restored screenshot script after project ZIP overlays."
@@ -279,7 +287,7 @@ jobs:
             timeout ${TEST_TIMEOUT:-900} "$@" res://tests/$t.gd > $t.log 2>&1 || rc=$?
             cat $t.log
             echo "::endgroup::"
-            ok=$(cnt '^OK ' $t.log); bad=$(cnt '^FAIL ' $t.log)
+            ok=$(cnt -E '^(OK|PASS) ' $t.log); bad=$(cnt '^FAIL ' $t.log)
             fin=$(cnt -E '^(TOTAL )?FAILS:? 0$' $t.log); err=$(cnt -E 'SCRIPT ERROR|Parse Error' $t.log)
             why=""
             [ "$rc" -eq 124 ] && why="$why timeout;"
