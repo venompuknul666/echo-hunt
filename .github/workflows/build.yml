@@ -147,6 +147,39 @@ jobs:
           grep -q "_setup_beam" scripts/player/player.gd
           grep -q "TORCH_SHADOWS" scripts/player/player.gd
           echo "Applied flashlight patch to the final active player.gd."
+          # Apply the graphics tiers overlay last so its garage/settings/tests are in both CI jobs and the APK.
+          GRAPHICS_ZIP="./echo-hunt-graphics-tiers.zip"
+          test -s "$GRAPHICS_ZIP" || { echo "::error::Missing $GRAPHICS_ZIP"; exit 1; }
+          mkdir -p /tmp/eh-graphics
+          unzip -tq "$GRAPHICS_ZIP"
+          unzip -q "$GRAPHICS_ZIP" -d /tmp/eh-graphics
+          test -f /tmp/eh-graphics/scripts/core/graphics_settings.gd
+          test -f /tmp/eh-graphics/scripts/levels/garage_lobby.gd
+          test -f /tmp/eh-graphics/scripts/levels/lobby_materials.gd
+          test -f /tmp/eh-graphics/scripts/ui/lobby_menu.gd
+          test -f /tmp/eh-graphics/tests/graphics_test.gd
+          test -f /tmp/eh-graphics/PROJECT_GODOT_ADD.txt
+          rsync -a /tmp/eh-graphics/assets/ ./assets/
+          rsync -a /tmp/eh-graphics/scripts/ ./scripts/
+          rsync -a /tmp/eh-graphics/tests/ ./tests/
+          python3 - <<'PY'
+          from pathlib import Path
+          project = Path("project.godot")
+          addition = Path("/tmp/eh-graphics/PROJECT_GODOT_ADD.txt").read_text().strip()
+          if not addition:
+              raise SystemExit("Graphics project settings file is empty")
+          current = project.read_text()
+          required = [line.strip() for line in addition.splitlines() if line.strip() and not line.lstrip().startswith("#")]
+          missing = [line for line in required if line not in current]
+          if missing:
+              project.write_text(current.rstrip() + "\\n\\n" + addition + "\\n")
+          for line in required:
+              if line not in project.read_text():
+                  raise SystemExit("Failed to apply graphics project setting: " + line)
+          print("Applied graphics project settings:", "; ".join(required))
+          PY
+          grep -q 'GraphicsSettings=.*graphics_settings.gd' project.godot
+          echo "Applied graphics tiers overlay, textures, scripts, tests and project settings."
           mkdir -p tests
           cp /tmp/garage_shots.gd tests/garage_shots.gd
           echo "Restored screenshot script after project ZIP overlays."
@@ -253,7 +286,7 @@ jobs:
               echo "RESULT $t: PASSED ($ok checks OK)"
             fi
           }
-          for t in door_test equip2_test equip3_test grid_test hide_capacity_test hide_test item_test garage_test new_items_test sw_test touch_test walk_test net_lobby_test spawn_test lobby_visual_test ceiling_pbr_test lobby_button_test; do
+          for t in door_test equip2_test equip3_test grid_test hide_capacity_test hide_test item_test garage_test graphics_test new_items_test sw_test touch_test walk_test net_lobby_test spawn_test lobby_visual_test ceiling_pbr_test lobby_button_test; do
             run $t $GODOT --headless --script
           done
           for t in photo_test projector_test; do
@@ -428,6 +461,39 @@ jobs:
           grep -q "_setup_beam" scripts/player/player.gd
           grep -q "TORCH_SHADOWS" scripts/player/player.gd
           echo "Applied flashlight patch to the final active player.gd."
+          # Apply the graphics tiers overlay last so its garage/settings/tests are in both CI jobs and the APK.
+          GRAPHICS_ZIP="./echo-hunt-graphics-tiers.zip"
+          test -s "$GRAPHICS_ZIP" || { echo "::error::Missing $GRAPHICS_ZIP"; exit 1; }
+          mkdir -p /tmp/eh-graphics
+          unzip -tq "$GRAPHICS_ZIP"
+          unzip -q "$GRAPHICS_ZIP" -d /tmp/eh-graphics
+          test -f /tmp/eh-graphics/scripts/core/graphics_settings.gd
+          test -f /tmp/eh-graphics/scripts/levels/garage_lobby.gd
+          test -f /tmp/eh-graphics/scripts/levels/lobby_materials.gd
+          test -f /tmp/eh-graphics/scripts/ui/lobby_menu.gd
+          test -f /tmp/eh-graphics/tests/graphics_test.gd
+          test -f /tmp/eh-graphics/PROJECT_GODOT_ADD.txt
+          rsync -a /tmp/eh-graphics/assets/ ./assets/
+          rsync -a /tmp/eh-graphics/scripts/ ./scripts/
+          rsync -a /tmp/eh-graphics/tests/ ./tests/
+          python3 - <<'PY'
+          from pathlib import Path
+          project = Path("project.godot")
+          addition = Path("/tmp/eh-graphics/PROJECT_GODOT_ADD.txt").read_text().strip()
+          if not addition:
+              raise SystemExit("Graphics project settings file is empty")
+          current = project.read_text()
+          required = [line.strip() for line in addition.splitlines() if line.strip() and not line.lstrip().startswith("#")]
+          missing = [line for line in required if line not in current]
+          if missing:
+              project.write_text(current.rstrip() + "\\n\\n" + addition + "\\n")
+          for line in required:
+              if line not in project.read_text():
+                  raise SystemExit("Failed to apply graphics project setting: " + line)
+          print("Applied graphics project settings:", "; ".join(required))
+          PY
+          grep -q 'GraphicsSettings=.*graphics_settings.gd' project.godot
+          echo "Applied graphics tiers overlay, textures, scripts, tests and project settings."
           test -d addons || mkdir -p addons
           NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
           wget -q "https://github.com/foxssake/netfox/releases/download/v1.49.12/netfox.noray.v1.49.12.zip" -O "$NORAY_ZIP"
