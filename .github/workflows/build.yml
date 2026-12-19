@@ -188,6 +188,37 @@ jobs:
           PY
           test -f scripts/core/graphics_settings.gd
           echo "Applied graphics tiers overlay, textures, scripts, tests and project settings."
+          # Apply user/Claude updates last. Upload each new ZIP to updates/; no workflow edits needed.
+          shopt -s nullglob
+          UPDATE_ZIPS=(updates/*.zip)
+          if [ "${#UPDATE_ZIPS[@]}" -gt 0 ]; then
+            for UPDATE_ZIP in "${UPDATE_ZIPS[@]}"; do
+              echo "::group::Apply update archive: $UPDATE_ZIP"
+              unzip -tq "$UPDATE_ZIP"
+              if unzip -Z1 "$UPDATE_ZIP" | grep -Eq '(^/|(^|/)\.\.(/|$))'; then
+                echo "::error::Unsafe path found in $UPDATE_ZIP"
+                exit 1
+              fi
+              UPDATE_TMP=$(mktemp -d)
+              unzip -q "$UPDATE_ZIP" -d "$UPDATE_TMP"
+              UPDATE_ROOT="$UPDATE_TMP"
+              if [ ! -d "$UPDATE_ROOT/scripts" ] && [ ! -d "$UPDATE_ROOT/assets" ] && [ ! -d "$UPDATE_ROOT/tests" ] && [ ! -f "$UPDATE_ROOT/project.godot" ]; then
+                mapfile -t TOP_DIRS < <(find "$UPDATE_TMP" -mindepth 1 -maxdepth 1 -type d | sort)
+                if [ "${#TOP_DIRS[@]}" -eq 1 ]; then UPDATE_ROOT="${TOP_DIRS[0]}"; fi
+              fi
+              if [ ! -d "$UPDATE_ROOT/scripts" ] && [ ! -d "$UPDATE_ROOT/assets" ] && [ ! -d "$UPDATE_ROOT/tests" ] && [ ! -d "$UPDATE_ROOT/scenes" ] && [ ! -f "$UPDATE_ROOT/project.godot" ]; then
+                echo "::error::Archive $UPDATE_ZIP has no recognizable Godot project files at its root"
+                find "$UPDATE_TMP" -maxdepth 3 -type f | head -80
+                exit 1
+              fi
+              rsync -a --exclude='.git/' --exclude='.github/' "$UPDATE_ROOT"/ ./
+              rm -rf "$UPDATE_TMP"
+              echo "Applied update archive: $UPDATE_ZIP"
+              echo "::endgroup::"
+            done
+          else
+            echo "No optional updates found in updates/*.zip; using the pinned baseline overlays."
+          fi
           mkdir -p tests
           cp /tmp/garage_shots.gd tests/garage_shots.gd
           echo "Restored screenshot script after project ZIP overlays."
