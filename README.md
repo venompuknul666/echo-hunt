@@ -1,1 +1,19 @@
-# echo-hunt
+# ECHO HUNT
+
+Mobile co-op paranormal investigation game built with Godot 4.7.2.
+
+## Current project constraints
+- Android landscape orientation.
+- Cooperative multiplayer: up to 5 players.
+- Inventory capacity: 3 slots.
+- Android uses the Mobile renderer; performance and memory budgets take priority over desktop-only effects.
+
+## Development workflow
+- Stable project baseline and legacy overlays are assembled by `.github/workflows/build.yml`.
+- New Claude/Godot update archives go into [updates/](updates/README.md), not the repository root.
+- Uploading a ZIP to `updates/` triggers GitHub Actions automatically.
+- The workflow applies update ZIPs to both the test job and Android APK export, runs every `tests/*_test.gd` script, then publishes build artifacts.
+- Keep only update archives that are still required. See [updates/README.md](updates/README.md) for archive structure and ordering.
+
+## CI
+Open the [Actions page](../../actions) to inspect test results and download the Android APK artifact.
