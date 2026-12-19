@@ -15,5 +15,9 @@ Mobile co-op paranormal investigation game built with Godot 4.7.2.
 - The workflow applies update ZIPs to both the test job and Android APK export, runs every `tests/*_test.gd` script, then publishes build artifacts.
 - Keep only update archives that are still required. See [updates/README.md](updates/README.md) for archive structure and ordering.
 
+## Repository layout
+- `archive/legacy-overlays/`: historical ZIPs used to reconstruct the pinned baseline; do not upload new work here.
+- `updates/`: incoming update ZIPs, automatically applied to both CI jobs.
+
 ## CI
 Open the [Actions page](../../actions) to inspect test results and download the Android APK artifact.
