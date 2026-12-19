@@ -1,9 +1,6 @@
 # Stage A v2 is overlaid on the base game archive before validation and export.
 name: Build APK
 on: [push, workflow_dispatch]
-concurrency:
-  group: echo-hunt-${{ github.ref }}
-  cancel-in-progress: true
 env:
   V: 4.7.2
 jobs:
@@ -16,7 +13,7 @@ jobs:
         run: |
           set -euo pipefail
           cp tests/garage_shots.gd /tmp/garage_shots.gd
-          ZIP="./archive/legacy-overlays/echo-hunt-garage-lobby-fixed.zip"
+          ZIP="./echo-hunt-garage-lobby-fixed.zip"
           test -f "$ZIP" || { echo "::error::Missing $ZIP"; exit 1; }
           mkdir -p /tmp/eh-project
           unzip -q "$ZIP" -d /tmp/eh-project
@@ -26,7 +23,7 @@ jobs:
           rsync -a --delete --exclude='.git/' --exclude='.github/' --exclude='*.zip' --exclude='addons/' "$PROJECT_ROOT"/ ./
           test -f project.godot
           echo "Restored project archive while preserving repository addons/: $ZIP"
-          STAGE_ZIP="./archive/legacy-overlays/echo-hunt-stage-a-lobby-v2.zip"
+          STAGE_ZIP="./echo-hunt-stage-a-lobby-v2.zip"
           test -f "$STAGE_ZIP" || { echo "::error::Missing $STAGE_ZIP"; exit 1; }
           mkdir -p /tmp/eh-stage-a
           unzip -q "$STAGE_ZIP" -d /tmp/eh-stage-a
@@ -42,7 +39,7 @@ jobs:
           grep -q 'NetworkManager=.*network_manager.gd' project.godot
           grep -q 'permissions/internet=true' export_presets.cfg
           echo "Applied Stage A v2 overlay without replacing the base game archive."
-          STAGE_B1_ZIP="./archive/legacy-overlays/echo-hunt-stage-b1.zip"
+          STAGE_B1_ZIP="./echo-hunt-stage-b1.zip"
           test -f "$STAGE_B1_ZIP" || { echo "::error::Missing $STAGE_B1_ZIP"; exit 1; }
           mkdir -p /tmp/eh-stage-b1
           unzip -q "$STAGE_B1_ZIP" -d /tmp/eh-stage-b1
@@ -52,7 +49,7 @@ jobs:
           rsync -a /tmp/eh-stage-b1/scripts/ ./scripts/
           rsync -a /tmp/eh-stage-b1/tests/ ./tests/
           echo "Applied Stage B1 overlay."
-          CAMERA_FIX_ZIP="./archive/legacy-overlays/echo-hunt-b1-camera-fix.zip"
+          CAMERA_FIX_ZIP="./echo-hunt-b1-camera-fix.zip"
           test -f "$CAMERA_FIX_ZIP" || { echo "::error::Missing $CAMERA_FIX_ZIP"; exit 1; }
           mkdir -p /tmp/eh-camera-fix
           unzip -q "$CAMERA_FIX_ZIP" -d /tmp/eh-camera-fix
@@ -61,7 +58,7 @@ jobs:
           rsync -a /tmp/eh-camera-fix/scripts/ ./scripts/
           rsync -a /tmp/eh-camera-fix/tests/ ./tests/
           echo "Applied B1 camera fix overlay."
-          DIAG_ZIP="./archive/legacy-overlays/echo-hunt-stage-a-diag.zip"
+          DIAG_ZIP="./echo-hunt-stage-a-diag.zip"
           test -f "$DIAG_ZIP" || { echo "::error::Missing $DIAG_ZIP"; exit 1; }
           mkdir -p /tmp/eh-diag
           unzip -q "$DIAG_ZIP" scripts/ui/lobby_menu.gd tests/net_lobby_test.gd -d /tmp/eh-diag
@@ -69,7 +66,7 @@ jobs:
           rsync -a /tmp/eh-diag/scripts/ui/lobby_menu.gd ./scripts/ui/lobby_menu.gd
           rsync -a /tmp/eh-diag/tests/net_lobby_test.gd ./tests/net_lobby_test.gd
           echo "Applied diagnostic lobby overlay (lobby_menu.gd, net_lobby_test.gd only)."
-          VISUAL_ZIP="./archive/legacy-overlays/echo-hunt-lobby-visual.zip"
+          VISUAL_ZIP="./echo-hunt-lobby-visual.zip"
           test -f "$VISUAL_ZIP" || { echo "::error::Missing $VISUAL_ZIP"; exit 1; }
           mkdir -p /tmp/eh-lobby-visual
           unzip -q "$VISUAL_ZIP" -d /tmp/eh-lobby-visual
@@ -85,14 +82,14 @@ jobs:
           cp /tmp/eh-lobby-visual/scripts/levels/lobby_exterior.gd scripts/levels/lobby_exterior.gd
           cp /tmp/eh-lobby-visual/tests/lobby_visual_test.gd tests/lobby_visual_test.gd
           echo "Applied lobby visual overlay: PBR textures and garage scripts."
-          NETDIAG_ZIP="./archive/legacy-overlays/echo-hunt-net-diag.zip"
+          NETDIAG_ZIP="./echo-hunt-net-diag.zip"
           test -f "$NETDIAG_ZIP" || { echo "::error::Missing $NETDIAG_ZIP"; exit 1; }
           mkdir -p /tmp/eh-netdiag
           unzip -q "$NETDIAG_ZIP" scripts/net/network_manager.gd -d /tmp/eh-netdiag
           grep -q "NET-DIAG" /tmp/eh-netdiag/scripts/net/network_manager.gd
           rsync -a /tmp/eh-netdiag/scripts/net/network_manager.gd ./scripts/net/network_manager.gd
           echo "Applied net-diag overlay (network_manager.gd only)."
-          UIPERF_ZIP="./archive/legacy-overlays/echo-hunt-ui-perf-fixed.zip"
+          UIPERF_ZIP="./echo-hunt-ui-perf-fixed.zip"
           test -f "$UIPERF_ZIP" || { echo "::error::Missing $UIPERF_ZIP"; exit 1; }
           mkdir -p /tmp/eh-ui-perf
           unzip -q "$UIPERF_ZIP" scripts/levels/garage_lobby.gd scripts/levels/lobby_exterior.gd scripts/levels/lobby_materials.gd scripts/ui/lobby_menu.gd tests/lobby_button_test.gd -d /tmp/eh-ui-perf
@@ -100,7 +97,7 @@ jobs:
           rsync -a /tmp/eh-ui-perf/scripts/ ./scripts/
           rsync -a /tmp/eh-ui-perf/tests/ ./tests/
           echo "Applied UI/performance overlay after visual and network overlays."
-          PBR_ZIP="./archive/legacy-overlays/echo-hunt-ceiling-pbr.zip"
+          PBR_ZIP="./echo-hunt-ceiling-pbr.zip"
           test -s "$PBR_ZIP" || { echo "::error::Missing $PBR_ZIP"; exit 1; }
           mkdir -p /tmp/eh-pbr assets/textures/lobby
           unzip -tq "$PBR_ZIP"
@@ -130,7 +127,7 @@ jobs:
           grep -q 'emission_texture' scripts/levels/lobby_materials.gd
           echo "Applied 13 ceiling/light/locker PBR PNGs and merged only the PBR script changes."
           # Apply the flashlight patch LAST so it targets the active player.gd after every overlay.
-          FLASHLIGHT_ZIP="./archive/legacy-overlays/echo-hunt-flashlight.zip"
+          FLASHLIGHT_ZIP="./echo-hunt-flashlight.zip"
           test -s "$FLASHLIGHT_ZIP" || { echo "::error::Missing $FLASHLIGHT_ZIP"; exit 1; }
           mkdir -p /tmp/eh-flashlight
           unzip -tq "$FLASHLIGHT_ZIP"
@@ -150,78 +147,55 @@ jobs:
           grep -q "_setup_beam" scripts/player/player.gd
           grep -q "TORCH_SHADOWS" scripts/player/player.gd
           echo "Applied flashlight patch to the final active player.gd."
-          # Apply the graphics tiers overlay last so its garage/settings/tests are in both CI jobs and the APK.
-          GRAPHICS_ZIP="./archive/legacy-overlays/echo-hunt-graphics-tiers.zip"
-          test -s "$GRAPHICS_ZIP" || { echo "::error::Missing $GRAPHICS_ZIP"; exit 1; }
-          mkdir -p /tmp/eh-graphics
-          unzip -tq "$GRAPHICS_ZIP"
-          unzip -q "$GRAPHICS_ZIP" -d /tmp/eh-graphics
-          test -f /tmp/eh-graphics/scripts/core/graphics_settings.gd
-          test -f /tmp/eh-graphics/scripts/levels/garage_lobby.gd
-          test -f /tmp/eh-graphics/scripts/levels/lobby_materials.gd
-          test -f /tmp/eh-graphics/scripts/ui/lobby_menu.gd
-          test -f /tmp/eh-graphics/tests/graphics_test.gd
-          test -f /tmp/eh-graphics/PROJECT_GODOT_ADD.txt
-          rsync -a /tmp/eh-graphics/assets/ ./assets/
-          rsync -a /tmp/eh-graphics/scripts/ ./scripts/
-          rsync -a /tmp/eh-graphics/tests/ ./tests/
+          # Settings / graphics tiers / textures update: applied AFTER the flashlight patch.
+          SETTINGS_ZIP="./echo-hunt-settings-update.zip"
+          test -s "$SETTINGS_ZIP" || { echo "::error::Missing $SETTINGS_ZIP"; exit 1; }
+          rm -rf /tmp/eh-settings && mkdir -p /tmp/eh-settings
+          unzip -tq "$SETTINGS_ZIP"
+          unzip -q "$SETTINGS_ZIP" -d /tmp/eh-settings
+          test -f /tmp/eh-settings/scripts/core/game_settings.gd
+          test -f /tmp/eh-settings/scripts/ui/settings_menu.gd
+          test -f /tmp/eh-settings/patches/player-settings.patch
+          mkdir -p scripts/core scripts/ui scripts/levels assets/textures/lobby tests
+          cp -f /tmp/eh-settings/scripts/core/*.gd scripts/core/
+          cp -f /tmp/eh-settings/scripts/ui/*.gd scripts/ui/
+          cp -f /tmp/eh-settings/scripts/levels/*.gd scripts/levels/
+          for TZ in ./echo-hunt-settings-textures-*.zip; do
+            test -s "$TZ" || { echo "::error::Missing texture ZIP $TZ"; exit 1; }
+            unzip -tq "$TZ"
+            unzip -qo "$TZ" -d /tmp/eh-settings
+          done
+          test "$(ls /tmp/eh-settings/assets/textures/lobby/*.png | wc -l)" -eq 25
+          cp -f /tmp/eh-settings/assets/textures/lobby/*.png assets/textures/lobby/
+          cp -f /tmp/eh-settings/assets/textures/torch_beam.png assets/textures/
+          cp -f /tmp/eh-settings/tests/*.gd tests/
+          patch --dry-run -p1 < /tmp/eh-settings/patches/player-settings.patch
+          patch -p1 < /tmp/eh-settings/patches/player-settings.patch
           python3 - <<'PY'
           from pathlib import Path
-          import re
-          project = Path("project.godot")
-          source = Path("/tmp/eh-graphics/PROJECT_GODOT_ADD.txt").read_text()
-          settings = [line.strip() for line in source.splitlines() if line.strip().startswith("reflections/")]
-          if len(settings) != 2:
-              raise SystemExit("Expected exactly two reflection-atlas settings in PROJECT_GODOT_ADD.txt; got " + repr(settings))
-          current = project.read_text()
-          for setting in settings:
-              key = setting.split("=", 1)[0]
-              pattern = re.compile(r"(?m)^" + re.escape(key) + r"=.*$")
-              if pattern.search(current):
-                  current = pattern.sub(setting, current, count=1)
-              elif "[rendering]" in current:
-                  current = current.replace("[rendering]", "[rendering]\\n" + setting, 1)
+          p = Path("project.godot")
+          s = p.read_text()
+          nl = chr(10)
+          entry = 'FPSOverlay="*res://scripts/ui/fps_overlay.gd"'
+          if entry not in s:
+              if "[autoload]" in s:
+                  s = s.replace("[autoload]", "[autoload]" + nl + entry, 1)
               else:
-                  current = current.rstrip() + "\\n\\n[rendering]\\n" + setting + "\\n"
-          project.write_text(current)
-          for setting in settings:
-              if setting not in project.read_text():
-                  raise SystemExit("Failed to apply graphics project setting: " + setting)
-          print("Applied graphics project settings:", "; ".join(settings))
+                  s = s.rstrip() + nl + nl + "[autoload]" + nl + entry + nl
+          for line in ("reflections/reflection_atlas/reflection_size=128", "reflections/reflection_atlas/reflection_count=2"):
+              if line not in s:
+                  if "[rendering]" in s:
+                      s = s.replace("[rendering]", "[rendering]" + nl + line, 1)
+                  else:
+                      s = s.rstrip() + nl + nl + "[rendering]" + nl + line + nl
+          p.write_text(s)
           PY
-          test -f scripts/core/graphics_settings.gd
-          echo "Applied graphics tiers overlay, textures, scripts, tests and project settings."
-          # Apply user/Claude updates last. Upload each new ZIP to updates/; no workflow edits needed.
-          shopt -s nullglob
-          UPDATE_ZIPS=(updates/*.zip)
-          if [ "${#UPDATE_ZIPS[@]}" -gt 0 ]; then
-            for UPDATE_ZIP in "${UPDATE_ZIPS[@]}"; do
-              echo "::group::Apply update archive: $UPDATE_ZIP"
-              unzip -tq "$UPDATE_ZIP"
-              if unzip -Z1 "$UPDATE_ZIP" | grep -Eq '(^/|(^|/)\.\.(/|$))'; then
-                echo "::error::Unsafe path found in $UPDATE_ZIP"
-                exit 1
-              fi
-              UPDATE_TMP=$(mktemp -d)
-              unzip -q "$UPDATE_ZIP" -d "$UPDATE_TMP"
-              UPDATE_ROOT="$UPDATE_TMP"
-              if [ ! -d "$UPDATE_ROOT/scripts" ] && [ ! -d "$UPDATE_ROOT/assets" ] && [ ! -d "$UPDATE_ROOT/tests" ] && [ ! -f "$UPDATE_ROOT/project.godot" ]; then
-                mapfile -t TOP_DIRS < <(find "$UPDATE_TMP" -mindepth 1 -maxdepth 1 -type d | sort)
-                if [ "${#TOP_DIRS[@]}" -eq 1 ]; then UPDATE_ROOT="${TOP_DIRS[0]}"; fi
-              fi
-              if [ ! -d "$UPDATE_ROOT/scripts" ] && [ ! -d "$UPDATE_ROOT/assets" ] && [ ! -d "$UPDATE_ROOT/tests" ] && [ ! -d "$UPDATE_ROOT/scenes" ] && [ ! -f "$UPDATE_ROOT/project.godot" ]; then
-                echo "::error::Archive $UPDATE_ZIP has no recognizable Godot project files at its root"
-                find "$UPDATE_TMP" -maxdepth 3 -type f | head -80
-                exit 1
-              fi
-              rsync -a --exclude='.git/' --exclude='.github/' "$UPDATE_ROOT"/ ./
-              rm -rf "$UPDATE_TMP"
-              echo "Applied update archive: $UPDATE_ZIP"
-              echo "::endgroup::"
-            done
-          else
-            echo "No optional updates found in updates/*.zip; using the pinned baseline overlays."
-          fi
+          grep -q 'FPSOverlay=' project.godot
+          grep -q 'renderer/rendering_method="mobile"' project.godot
+          grep -q 'func apply_settings' scripts/player/player.gd
+          grep -q '_setup_beam' scripts/player/player.gd
+          grep -q 'TORCH_SHADOWS' scripts/player/player.gd
+          echo "Applied settings/graphics/texture update after the flashlight patch."
           mkdir -p tests
           cp /tmp/garage_shots.gd tests/garage_shots.gd
           echo "Restored screenshot script after project ZIP overlays."
@@ -328,23 +302,11 @@ jobs:
               echo "RESULT $t: PASSED ($ok checks OK)"
             fi
           }
-          test_dir="tests"
-          mapfile -t test_files < <(find "$test_dir" -maxdepth 1 -type f -name '*_test.gd' -printf '%f\n' | sort)
-          if [ "${#test_files[@]}" -eq 0 ]; then
-            echo "::error::No *_test.gd files found in $test_dir"
-            exit 1
-          fi
-          echo "Discovered ${#test_files[@]} test scripts."
-          for file in "${test_files[@]}"; do
-            t="${file%.gd}"
-            case "$t" in
-              photo_test|projector_test)
-                run "$t" xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT" --resolution 1280x720 --script
-                ;;
-              *)
-                run "$t" "$GODOT" --headless --script
-                ;;
-            esac
+          for t in graphics_test door_test equip2_test equip3_test grid_test hide_capacity_test hide_test item_test garage_test new_items_test sw_test touch_test walk_test net_lobby_test spawn_test lobby_visual_test ceiling_pbr_test lobby_button_test; do
+            run $t $GODOT --headless --script
+          done
+          for t in photo_test projector_test; do
+            run $t xvfb-run -a -s "-screen 0 1280x720x24" $GODOT --resolution 1280x720 --script
           done
           exit $fail
       - name: Render garage screenshots (Xvfb)
@@ -381,7 +343,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ZIP="./archive/legacy-overlays/echo-hunt-garage-lobby-fixed.zip"
+          ZIP="./echo-hunt-garage-lobby-fixed.zip"
           test -f "$ZIP" || { echo "::error::Missing $ZIP"; exit 1; }
           mkdir -p /tmp/eh-project
           unzip -q "$ZIP" -d /tmp/eh-project
@@ -391,7 +353,7 @@ jobs:
           rsync -a --delete --exclude='.git/' --exclude='.github/' --exclude='*.zip' --exclude='addons/' "$PROJECT_ROOT"/ ./
           test -f project.godot
           echo "Restored project archive while preserving repository addons/: $ZIP"
-          STAGE_ZIP="./archive/legacy-overlays/echo-hunt-stage-a-lobby-v2.zip"
+          STAGE_ZIP="./echo-hunt-stage-a-lobby-v2.zip"
           test -f "$STAGE_ZIP" || { echo "::error::Missing $STAGE_ZIP"; exit 1; }
           mkdir -p /tmp/eh-stage-a
           unzip -q "$STAGE_ZIP" -d /tmp/eh-stage-a
@@ -407,7 +369,7 @@ jobs:
           grep -q 'NetworkManager=.*network_manager.gd' project.godot
           grep -q 'permissions/internet=true' export_presets.cfg
           echo "Applied Stage A v2 overlay without replacing the base game archive."
-          STAGE_B1_ZIP="./archive/legacy-overlays/echo-hunt-stage-b1.zip"
+          STAGE_B1_ZIP="./echo-hunt-stage-b1.zip"
           test -f "$STAGE_B1_ZIP" || { echo "::error::Missing $STAGE_B1_ZIP"; exit 1; }
           mkdir -p /tmp/eh-stage-b1
           unzip -q "$STAGE_B1_ZIP" -d /tmp/eh-stage-b1
@@ -417,7 +379,7 @@ jobs:
           rsync -a /tmp/eh-stage-b1/scripts/ ./scripts/
           rsync -a /tmp/eh-stage-b1/tests/ ./tests/
           echo "Applied Stage B1 overlay."
-          CAMERA_FIX_ZIP="./archive/legacy-overlays/echo-hunt-b1-camera-fix.zip"
+          CAMERA_FIX_ZIP="./echo-hunt-b1-camera-fix.zip"
           test -f "$CAMERA_FIX_ZIP" || { echo "::error::Missing $CAMERA_FIX_ZIP"; exit 1; }
           mkdir -p /tmp/eh-camera-fix
           unzip -q "$CAMERA_FIX_ZIP" -d /tmp/eh-camera-fix
@@ -426,7 +388,7 @@ jobs:
           rsync -a /tmp/eh-camera-fix/scripts/ ./scripts/
           rsync -a /tmp/eh-camera-fix/tests/ ./tests/
           echo "Applied B1 camera fix overlay."
-          DIAG_ZIP="./archive/legacy-overlays/echo-hunt-stage-a-diag.zip"
+          DIAG_ZIP="./echo-hunt-stage-a-diag.zip"
           test -f "$DIAG_ZIP" || { echo "::error::Missing $DIAG_ZIP"; exit 1; }
           mkdir -p /tmp/eh-diag
           unzip -q "$DIAG_ZIP" scripts/ui/lobby_menu.gd tests/net_lobby_test.gd -d /tmp/eh-diag
@@ -434,7 +396,7 @@ jobs:
           rsync -a /tmp/eh-diag/scripts/ui/lobby_menu.gd ./scripts/ui/lobby_menu.gd
           rsync -a /tmp/eh-diag/tests/net_lobby_test.gd ./tests/net_lobby_test.gd
           echo "Applied diagnostic lobby overlay (lobby_menu.gd, net_lobby_test.gd only)."
-          VISUAL_ZIP="./archive/legacy-overlays/echo-hunt-lobby-visual.zip"
+          VISUAL_ZIP="./echo-hunt-lobby-visual.zip"
           test -f "$VISUAL_ZIP" || { echo "::error::Missing $VISUAL_ZIP"; exit 1; }
           mkdir -p /tmp/eh-lobby-visual
           unzip -q "$VISUAL_ZIP" -d /tmp/eh-lobby-visual
@@ -450,14 +412,14 @@ jobs:
           cp /tmp/eh-lobby-visual/scripts/levels/lobby_exterior.gd scripts/levels/lobby_exterior.gd
           cp /tmp/eh-lobby-visual/tests/lobby_visual_test.gd tests/lobby_visual_test.gd
           echo "Applied lobby visual overlay: PBR textures and garage scripts."
-          NETDIAG_ZIP="./archive/legacy-overlays/echo-hunt-net-diag.zip"
+          NETDIAG_ZIP="./echo-hunt-net-diag.zip"
           test -f "$NETDIAG_ZIP" || { echo "::error::Missing $NETDIAG_ZIP"; exit 1; }
           mkdir -p /tmp/eh-netdiag
           unzip -q "$NETDIAG_ZIP" scripts/net/network_manager.gd -d /tmp/eh-netdiag
           grep -q "NET-DIAG" /tmp/eh-netdiag/scripts/net/network_manager.gd
           rsync -a /tmp/eh-netdiag/scripts/net/network_manager.gd ./scripts/net/network_manager.gd
           echo "Applied net-diag overlay (network_manager.gd only)."
-          UIPERF_ZIP="./archive/legacy-overlays/echo-hunt-ui-perf-fixed.zip"
+          UIPERF_ZIP="./echo-hunt-ui-perf-fixed.zip"
           test -f "$UIPERF_ZIP" || { echo "::error::Missing $UIPERF_ZIP"; exit 1; }
           mkdir -p /tmp/eh-ui-perf
           unzip -q "$UIPERF_ZIP" scripts/levels/garage_lobby.gd scripts/levels/lobby_exterior.gd scripts/levels/lobby_materials.gd scripts/ui/lobby_menu.gd tests/lobby_button_test.gd -d /tmp/eh-ui-perf
@@ -465,7 +427,7 @@ jobs:
           rsync -a /tmp/eh-ui-perf/scripts/ ./scripts/
           rsync -a /tmp/eh-ui-perf/tests/ ./tests/
           echo "Applied UI/performance overlay after visual and network overlays."
-          PBR_ZIP="./archive/legacy-overlays/echo-hunt-ceiling-pbr.zip"
+          PBR_ZIP="./echo-hunt-ceiling-pbr.zip"
           test -s "$PBR_ZIP" || { echo "::error::Missing $PBR_ZIP"; exit 1; }
           mkdir -p /tmp/eh-pbr assets/textures/lobby
           unzip -tq "$PBR_ZIP"
@@ -495,7 +457,7 @@ jobs:
           grep -q 'emission_texture' scripts/levels/lobby_materials.gd
           echo "Applied 13 ceiling/light/locker PBR PNGs and merged only the PBR script changes."
           # Apply the flashlight patch LAST so it targets the active player.gd after every overlay.
-          FLASHLIGHT_ZIP="./archive/legacy-overlays/echo-hunt-flashlight.zip"
+          FLASHLIGHT_ZIP="./echo-hunt-flashlight.zip"
           test -s "$FLASHLIGHT_ZIP" || { echo "::error::Missing $FLASHLIGHT_ZIP"; exit 1; }
           mkdir -p /tmp/eh-flashlight
           unzip -tq "$FLASHLIGHT_ZIP"
@@ -515,78 +477,55 @@ jobs:
           grep -q "_setup_beam" scripts/player/player.gd
           grep -q "TORCH_SHADOWS" scripts/player/player.gd
           echo "Applied flashlight patch to the final active player.gd."
-          # Apply the graphics tiers overlay last so its garage/settings/tests are in both CI jobs and the APK.
-          GRAPHICS_ZIP="./archive/legacy-overlays/echo-hunt-graphics-tiers.zip"
-          test -s "$GRAPHICS_ZIP" || { echo "::error::Missing $GRAPHICS_ZIP"; exit 1; }
-          mkdir -p /tmp/eh-graphics
-          unzip -tq "$GRAPHICS_ZIP"
-          unzip -q "$GRAPHICS_ZIP" -d /tmp/eh-graphics
-          test -f /tmp/eh-graphics/scripts/core/graphics_settings.gd
-          test -f /tmp/eh-graphics/scripts/levels/garage_lobby.gd
-          test -f /tmp/eh-graphics/scripts/levels/lobby_materials.gd
-          test -f /tmp/eh-graphics/scripts/ui/lobby_menu.gd
-          test -f /tmp/eh-graphics/tests/graphics_test.gd
-          test -f /tmp/eh-graphics/PROJECT_GODOT_ADD.txt
-          rsync -a /tmp/eh-graphics/assets/ ./assets/
-          rsync -a /tmp/eh-graphics/scripts/ ./scripts/
-          rsync -a /tmp/eh-graphics/tests/ ./tests/
+          # Settings / graphics tiers / textures update: applied AFTER the flashlight patch.
+          SETTINGS_ZIP="./echo-hunt-settings-update.zip"
+          test -s "$SETTINGS_ZIP" || { echo "::error::Missing $SETTINGS_ZIP"; exit 1; }
+          rm -rf /tmp/eh-settings && mkdir -p /tmp/eh-settings
+          unzip -tq "$SETTINGS_ZIP"
+          unzip -q "$SETTINGS_ZIP" -d /tmp/eh-settings
+          test -f /tmp/eh-settings/scripts/core/game_settings.gd
+          test -f /tmp/eh-settings/scripts/ui/settings_menu.gd
+          test -f /tmp/eh-settings/patches/player-settings.patch
+          mkdir -p scripts/core scripts/ui scripts/levels assets/textures/lobby tests
+          cp -f /tmp/eh-settings/scripts/core/*.gd scripts/core/
+          cp -f /tmp/eh-settings/scripts/ui/*.gd scripts/ui/
+          cp -f /tmp/eh-settings/scripts/levels/*.gd scripts/levels/
+          for TZ in ./echo-hunt-settings-textures-*.zip; do
+            test -s "$TZ" || { echo "::error::Missing texture ZIP $TZ"; exit 1; }
+            unzip -tq "$TZ"
+            unzip -qo "$TZ" -d /tmp/eh-settings
+          done
+          test "$(ls /tmp/eh-settings/assets/textures/lobby/*.png | wc -l)" -eq 25
+          cp -f /tmp/eh-settings/assets/textures/lobby/*.png assets/textures/lobby/
+          cp -f /tmp/eh-settings/assets/textures/torch_beam.png assets/textures/
+          cp -f /tmp/eh-settings/tests/*.gd tests/
+          patch --dry-run -p1 < /tmp/eh-settings/patches/player-settings.patch
+          patch -p1 < /tmp/eh-settings/patches/player-settings.patch
           python3 - <<'PY'
           from pathlib import Path
-          import re
-          project = Path("project.godot")
-          source = Path("/tmp/eh-graphics/PROJECT_GODOT_ADD.txt").read_text()
-          settings = [line.strip() for line in source.splitlines() if line.strip().startswith("reflections/")]
-          if len(settings) != 2:
-              raise SystemExit("Expected exactly two reflection-atlas settings in PROJECT_GODOT_ADD.txt; got " + repr(settings))
-          current = project.read_text()
-          for setting in settings:
-              key = setting.split("=", 1)[0]
-              pattern = re.compile(r"(?m)^" + re.escape(key) + r"=.*$")
-              if pattern.search(current):
-                  current = pattern.sub(setting, current, count=1)
-              elif "[rendering]" in current:
-                  current = current.replace("[rendering]", "[rendering]\\n" + setting, 1)
+          p = Path("project.godot")
+          s = p.read_text()
+          nl = chr(10)
+          entry = 'FPSOverlay="*res://scripts/ui/fps_overlay.gd"'
+          if entry not in s:
+              if "[autoload]" in s:
+                  s = s.replace("[autoload]", "[autoload]" + nl + entry, 1)
               else:
-                  current = current.rstrip() + "\\n\\n[rendering]\\n" + setting + "\\n"
-          project.write_text(current)
-          for setting in settings:
-              if setting not in project.read_text():
-                  raise SystemExit("Failed to apply graphics project setting: " + setting)
-          print("Applied graphics project settings:", "; ".join(settings))
+                  s = s.rstrip() + nl + nl + "[autoload]" + nl + entry + nl
+          for line in ("reflections/reflection_atlas/reflection_size=128", "reflections/reflection_atlas/reflection_count=2"):
+              if line not in s:
+                  if "[rendering]" in s:
+                      s = s.replace("[rendering]", "[rendering]" + nl + line, 1)
+                  else:
+                      s = s.rstrip() + nl + nl + "[rendering]" + nl + line + nl
+          p.write_text(s)
           PY
-          test -f scripts/core/graphics_settings.gd
-          echo "Applied graphics tiers overlay, textures, scripts, tests and project settings."
-          # Apply user/Claude updates last in BOTH validation and Android export jobs.
-          shopt -s nullglob
-          UPDATE_ZIPS=(updates/*.zip)
-          if [ "${#UPDATE_ZIPS[@]}" -gt 0 ]; then
-            for UPDATE_ZIP in "${UPDATE_ZIPS[@]}"; do
-              echo "::group::Apply update archive: $UPDATE_ZIP"
-              unzip -tq "$UPDATE_ZIP"
-              if unzip -Z1 "$UPDATE_ZIP" | grep -Eq '(^/|(^|/)\.\.(/|$))'; then
-                echo "::error::Unsafe path found in $UPDATE_ZIP"
-                exit 1
-              fi
-              UPDATE_TMP=$(mktemp -d)
-              unzip -q "$UPDATE_ZIP" -d "$UPDATE_TMP"
-              UPDATE_ROOT="$UPDATE_TMP"
-              if [ ! -d "$UPDATE_ROOT/scripts" ] && [ ! -d "$UPDATE_ROOT/assets" ] && [ ! -d "$UPDATE_ROOT/tests" ] && [ ! -f "$UPDATE_ROOT/project.godot" ]; then
-                mapfile -t TOP_DIRS < <(find "$UPDATE_TMP" -mindepth 1 -maxdepth 1 -type d | sort)
-                if [ "${#TOP_DIRS[@]}" -eq 1 ]; then UPDATE_ROOT="${TOP_DIRS[0]}"; fi
-              fi
-              if [ ! -d "$UPDATE_ROOT/scripts" ] && [ ! -d "$UPDATE_ROOT/assets" ] && [ ! -d "$UPDATE_ROOT/tests" ] && [ ! -d "$UPDATE_ROOT/scenes" ] && [ ! -f "$UPDATE_ROOT/project.godot" ]; then
-                echo "::error::Archive $UPDATE_ZIP has no recognizable Godot project files at its root"
-                find "$UPDATE_TMP" -maxdepth 3 -type f | head -80
-                exit 1
-              fi
-              rsync -a --exclude='.git/' --exclude='.github/' "$UPDATE_ROOT"/ ./
-              rm -rf "$UPDATE_TMP"
-              echo "Applied update archive: $UPDATE_ZIP"
-              echo "::endgroup::"
-            done
-          else
-            echo "No optional updates found in updates/*.zip; using the pinned baseline overlays."
-          fi
+          grep -q 'FPSOverlay=' project.godot
+          grep -q 'renderer/rendering_method="mobile"' project.godot
+          grep -q 'func apply_settings' scripts/player/player.gd
+          grep -q '_setup_beam' scripts/player/player.gd
+          grep -q 'TORCH_SHADOWS' scripts/player/player.gd
+          echo "Applied settings/graphics/texture update after the flashlight patch."
           test -d addons || mkdir -p addons
           NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
           wget -q "https://github.com/foxssake/netfox/releases/download/v1.49.12/netfox.noray.v1.49.12.zip" -O "$NORAY_ZIP"
@@ -610,42 +549,6 @@ jobs:
           test -f addons/netfox.internals/logger.gd
           test -f scenes/levels/garage_lobby.tscn
           test -f scenes/main/main_abandoned_house.tscn
-      - name: Add on-screen FPS counter
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p scripts/ui
-          cat > scripts/ui/fps_overlay.gd <<'GDSCRIPT'
-          extends CanvasLayer
-          var _label: Label
-          var _elapsed := 0.0
-          func _ready() -> void:
-            layer = 100
-            _label = Label.new()
-            _label.position = Vector2(12, 12)
-            _label.add_theme_font_size_override("font_size", 20)
-            _label.add_theme_color_override("font_color", Color(0.35, 1.0, 0.4))
-            add_child(_label)
-            _label.text = "FPS: --"
-          func _process(delta: float) -> void:
-            _elapsed += delta
-            if _elapsed >= 0.25:
-              _elapsed = 0.0
-              _label.text = "FPS: %d" % Engine.get_frames_per_second()
-          GDSCRIPT
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("project.godot")
-          s = p.read_text()
-          entry = 'FPSOverlay="*res://scripts/ui/fps_overlay.gd"'
-          if entry not in s:
-              nl = chr(10)
-              if "[autoload]" in s:
-                  s = s.replace("[autoload]", "[autoload]" + nl + entry, 1)
-              else:
-                  s = s.rstrip() + nl + nl + "[autoload]" + nl + entry + nl
-          p.write_text(s)
-          PY
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 17}
       - name: Install Android SDK packages
