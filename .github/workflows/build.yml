@@ -172,7 +172,7 @@ jobs:
           required = [line.strip() for line in addition.splitlines() if line.strip() and not line.lstrip().startswith("#")]
           missing = [line for line in required if line not in current]
           if missing:
-              project.write_text(current.rstrip() + "\\n\\n" + addition + "\\n")
+              project.write_text(current.rstrip() + "\n\n" + addition + "\n")
           for line in required:
               if line not in project.read_text():
                   raise SystemExit("Failed to apply graphics project setting: " + line)
@@ -486,7 +486,7 @@ jobs:
           required = [line.strip() for line in addition.splitlines() if line.strip() and not line.lstrip().startswith("#")]
           missing = [line for line in required if line not in current]
           if missing:
-              project.write_text(current.rstrip() + "\\n\\n" + addition + "\\n")
+              project.write_text(current.rstrip() + "\n\n" + addition + "\n")
           for line in required:
               if line not in project.read_text():
                   raise SystemExit("Failed to apply graphics project setting: " + line)
