@@ -188,14 +188,6 @@ jobs:
           PY
           test -f scripts/core/graphics_settings.gd
           echo "Applied graphics tiers overlay, textures, scripts, tests and project settings."
-          echo "=== SOURCE SNAPSHOT: graphics settings ==="
-          sed -n '1,260p' scripts/core/graphics_settings.gd
-          echo "=== SOURCE SNAPSHOT: lobby menu ==="
-          sed -n '1,360p' scripts/ui/lobby_menu.gd
-          echo "=== SOURCE SNAPSHOT: player input/camera ==="
-          grep -n -E 'sens|mouse|touch|rotate|camera|InputEvent' scripts/player/player.gd | head -100
-          echo "=== SOURCE SNAPSHOT: garage UI ==="
-          grep -n -E 'LobbyMenu|button|Button|graphics|settings|menu' scripts/levels/garage_lobby.gd | head -140
           mkdir -p tests
           cp /tmp/garage_shots.gd tests/garage_shots.gd
           echo "Restored screenshot script after project ZIP overlays."
