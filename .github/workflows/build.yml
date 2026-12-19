@@ -187,20 +187,6 @@ jobs:
           print("Applied graphics project settings:", "; ".join(settings))
           PY
           test -f scripts/core/graphics_settings.gd
-          addition = Path("/tmp/eh-graphics/PROJECT_GODOT_ADD.txt").read_text().strip()
-          if not addition:
-              raise SystemExit("Graphics project settings file is empty")
-          current = project.read_text()
-          required = [line.strip() for line in addition.splitlines() if line.strip() and not line.lstrip().startswith("#")]
-          missing = [line for line in required if line not in current]
-          if missing:
-              project.write_text(current.rstrip() + "\n\n" + addition + "\n")
-          for line in required:
-              if line not in project.read_text():
-                  raise SystemExit("Failed to apply graphics project setting: " + line)
-          print("Applied graphics project settings:", "; ".join(required))
-          PY
-          test -f scripts/core/graphics_settings.gd
           echo "Applied graphics tiers overlay, textures, scripts, tests and project settings."
           mkdir -p tests
           cp /tmp/garage_shots.gd tests/garage_shots.gd
@@ -521,20 +507,6 @@ jobs:
               if setting not in project.read_text():
                   raise SystemExit("Failed to apply graphics project setting: " + setting)
           print("Applied graphics project settings:", "; ".join(settings))
-          PY
-          test -f scripts/core/graphics_settings.gd
-          addition = Path("/tmp/eh-graphics/PROJECT_GODOT_ADD.txt").read_text().strip()
-          if not addition:
-              raise SystemExit("Graphics project settings file is empty")
-          current = project.read_text()
-          required = [line.strip() for line in addition.splitlines() if line.strip() and not line.lstrip().startswith("#")]
-          missing = [line for line in required if line not in current]
-          if missing:
-              project.write_text(current.rstrip() + "\n\n" + addition + "\n")
-          for line in required:
-              if line not in project.read_text():
-                  raise SystemExit("Failed to apply graphics project setting: " + line)
-          print("Applied graphics project settings:", "; ".join(required))
           PY
           test -f scripts/core/graphics_settings.gd
           echo "Applied graphics tiers overlay, textures, scripts, tests and project settings."
