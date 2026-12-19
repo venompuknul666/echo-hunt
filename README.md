@@ -10,7 +10,7 @@ Mobile co-op paranormal investigation game built with Godot 4.7.2.
 
 ## Development workflow
 - Stable project baseline and legacy overlays are assembled by `.github/workflows/build.yml`.
-- New Claude/Godot update archives go into [updates/](updates/README.md), not the repository root.
+- New Claude/Godot update archives go into [updates/](updates/README.md), not the repository root. Historical source archives are stored under `archive/legacy-overlays/` and are kept only because the baseline build still depends on them.
 - Uploading a ZIP to `updates/` triggers GitHub Actions automatically.
 - The workflow applies update ZIPs to both the test job and Android APK export, runs every `tests/*_test.gd` script, then publishes build artifacts.
 - Keep only update archives that are still required. See [updates/README.md](updates/README.md) for archive structure and ordering.

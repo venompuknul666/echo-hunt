@@ -1,6 +1,6 @@
 # ECHO HUNT update drop
 
-Upload new Claude/Godot update archives into this folder. GitHub Actions applies every `*.zip` here **after the pinned baseline overlays**, in filename order, to both validation and Android export jobs.
+Upload new Claude/Godot update archives into this folder. Historical ZIPs are kept separately in `archive/legacy-overlays/` so the repository root stays clean. GitHub Actions applies every `*.zip` here **after the pinned baseline overlays**, in filename order, to both validation and Android export jobs.
 
 ## Upload rules
 - Put the ZIP in this folder, not in the repository root.
