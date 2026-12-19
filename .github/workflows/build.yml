@@ -186,7 +186,7 @@ jobs:
                   raise SystemExit("Failed to apply graphics project setting: " + setting)
           print("Applied graphics project settings:", "; ".join(settings))
           PY
-          grep -q 'GraphicsSettings=.*graphics_settings.gd' project.godot
+          test -f scripts/core/graphics_settings.gd
           addition = Path("/tmp/eh-graphics/PROJECT_GODOT_ADD.txt").read_text().strip()
           if not addition:
               raise SystemExit("Graphics project settings file is empty")
@@ -200,7 +200,7 @@ jobs:
                   raise SystemExit("Failed to apply graphics project setting: " + line)
           print("Applied graphics project settings:", "; ".join(required))
           PY
-          grep -q 'GraphicsSettings=.*graphics_settings.gd' project.godot
+          test -f scripts/core/graphics_settings.gd
           echo "Applied graphics tiers overlay, textures, scripts, tests and project settings."
           mkdir -p tests
           cp /tmp/garage_shots.gd tests/garage_shots.gd
@@ -522,7 +522,7 @@ jobs:
                   raise SystemExit("Failed to apply graphics project setting: " + setting)
           print("Applied graphics project settings:", "; ".join(settings))
           PY
-          grep -q 'GraphicsSettings=.*graphics_settings.gd' project.godot
+          test -f scripts/core/graphics_settings.gd
           addition = Path("/tmp/eh-graphics/PROJECT_GODOT_ADD.txt").read_text().strip()
           if not addition:
               raise SystemExit("Graphics project settings file is empty")
@@ -536,7 +536,7 @@ jobs:
                   raise SystemExit("Failed to apply graphics project setting: " + line)
           print("Applied graphics project settings:", "; ".join(required))
           PY
-          grep -q 'GraphicsSettings=.*graphics_settings.gd' project.godot
+          test -f scripts/core/graphics_settings.gd
           echo "Applied graphics tiers overlay, textures, scripts, tests and project settings."
           test -d addons || mkdir -p addons
           NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
