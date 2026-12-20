@@ -668,6 +668,27 @@ jobs:
           grep -q 'Fabric_Dark' scripts/levels/garage_lobby.gd
           test -f assets/textures/lobby/Fabric_Dark_BaseColor.png
           echo "Applied detailed props update."
+          # Item models and lights update (UV flashlight, equipment displays, DOTS projector).
+          LIGHTS_ZIP="./updates/echo-hunt-lights-update.zip"
+          test -s "$LIGHTS_ZIP" || { echo "::error::Missing $LIGHTS_ZIP"; exit 1; }
+          rm -rf /tmp/eh-lights && mkdir -p /tmp/eh-lights
+          unzip -tq "$LIGHTS_ZIP"
+          unzip -q "$LIGHTS_ZIP" -d /tmp/eh-lights
+          test -f /tmp/eh-lights/patches/player-lights.patch
+          test -d /tmp/eh-lights/scripts/equipment
+          test -d /tmp/eh-lights/scripts/world
+          cp -f /tmp/eh-lights/scripts/equipment/*.gd scripts/equipment/
+          cp -f /tmp/eh-lights/scripts/world/*.gd scripts/world/
+          cp -f /tmp/eh-lights/tests/*.gd tests/
+          patch --dry-run -p1 < /tmp/eh-lights/patches/player-lights.patch
+          patch -p1 < /tmp/eh-lights/patches/player-lights.patch
+          grep -q 'func _setup_uv_haze' scripts/player/player.gd
+          grep -q 'func soft_texture' scripts/equipment/gadget_models.gd
+          grep -q 'GlowLight' scripts/equipment/gadgets.gd
+          grep -q 'func show_reading' scripts/equipment/gadgets.gd
+          grep -q 'set_instance_color' scripts/equipment/dots_projector.gd
+          grep -q '_setup_beam' scripts/player/player.gd
+          echo "Applied item detail / lights update."
           test -d addons || mkdir -p addons
           NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
           wget -q "https://github.com/foxssake/netfox/releases/download/v1.49.12/netfox.noray.v1.49.12.zip" -O "$NORAY_ZIP"
