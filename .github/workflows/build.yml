@@ -211,6 +211,27 @@ jobs:
           grep -q 'Fabric_Dark' scripts/levels/garage_lobby.gd
           test -f assets/textures/lobby/Fabric_Dark_BaseColor.png
           echo "Applied detailed props update."
+          # Item models and lights update (UV flashlight, equipment displays, DOTS projector).
+          LIGHTS_ZIP="./updates/echo-hunt-lights-update.zip"
+          test -s "$LIGHTS_ZIP" || { echo "::error::Missing $LIGHTS_ZIP"; exit 1; }
+          rm -rf /tmp/eh-lights && mkdir -p /tmp/eh-lights
+          unzip -tq "$LIGHTS_ZIP"
+          unzip -q "$LIGHTS_ZIP" -d /tmp/eh-lights
+          test -f /tmp/eh-lights/patches/player-lights.patch
+          test -d /tmp/eh-lights/scripts/equipment
+          test -d /tmp/eh-lights/scripts/world
+          cp -f /tmp/eh-lights/scripts/equipment/*.gd scripts/equipment/
+          cp -f /tmp/eh-lights/scripts/world/*.gd scripts/world/
+          cp -f /tmp/eh-lights/tests/*.gd tests/
+          patch --dry-run -p1 < /tmp/eh-lights/patches/player-lights.patch
+          patch -p1 < /tmp/eh-lights/patches/player-lights.patch
+          grep -q 'func _setup_uv_haze' scripts/player/player.gd
+          grep -q 'func soft_texture' scripts/equipment/gadget_models.gd
+          grep -q 'GlowLight' scripts/equipment/gadgets.gd
+          grep -q 'func show_reading' scripts/equipment/gadgets.gd
+          grep -q 'set_instance_color' scripts/equipment/dots_projector.gd
+          grep -q '_setup_beam' scripts/player/player.gd
+          echo "Applied item detail / lights update."
           mkdir -p tests
           cp /tmp/garage_shots.gd tests/garage_shots.gd
           echo "Restored screenshot script after project ZIP overlays."
@@ -409,7 +430,7 @@ jobs:
               echo "RESULT $t: PASSED ($ok checks OK)"
             fi
           }
-          for t in graphics_test door_test equip2_test equip3_test house_test house_pockets_test van_test hide_capacity_test hide_test item_test garage_test new_items_test sw_test touch_test net_lobby_test spawn_test lobby_visual_test ceiling_pbr_test lobby_button_test; do
+          for t in graphics_test door_test equip2_test equip3_test house_test house_pockets_test van_test hide_capacity_test hide_test item_test garage_test new_items_test sw_test touch_test net_lobby_test spawn_test lobby_visual_test ceiling_pbr_test lobby_button_test emf_led_test; do
             run $t $GODOT --headless --script
           done
           for t in photo_test projector_test; do
