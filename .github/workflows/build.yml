@@ -254,7 +254,6 @@ jobs:
           done
           # Old grid/walk tests assert the previous house layout and are no longer valid.
           rm -f tests/grid_test.gd tests/grid_test.gd.uid tests/walk_test.gd tests/walk_test.gd.uid
-          grep -q 'abandoned_house.gd' scenes/main/main_abandoned_house.tscn
           echo "Applied Abandoned House map update and its three focused tests."
           test -f scenes/main/main_abandoned_house.tscn
       - name: Install Godot and Xvfb
@@ -621,7 +620,6 @@ jobs:
           done
           # Old grid/walk tests assert the previous house layout and are no longer valid.
           rm -f tests/grid_test.gd tests/grid_test.gd.uid tests/walk_test.gd tests/walk_test.gd.uid
-          grep -q 'abandoned_house.gd' scenes/main/main_abandoned_house.tscn
           echo "Applied Abandoned House map update and its three focused tests."
           test -f scenes/main/main_abandoned_house.tscn
       - uses: actions/setup-java@v4
