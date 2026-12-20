@@ -266,6 +266,58 @@ jobs:
           p.write_text(s)
           PY
           grep -q 'var wall_t: float' scripts/levels/level_builder.gd
+          # Ensure the actual player camera becomes the active viewport camera.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("scripts/player/player.gd")
+          s = p.read_text()
+          anchor = "\tadd_child(_head)\n"
+          if anchor not in s:
+              raise SystemExit("Player camera setup anchor not found")
+          if "\t_head.make_current()\n" not in s:
+              s = s.replace(anchor, anchor + "\t_head.make_current()\n", 1)
+          p.write_text(s)
+          PY
+          grep -q '_head.make_current()' scripts/player/player.gd
+          # Runtime smoke test: main scene must create player, active camera and touch UI.
+          cat > tests/map_runtime_smoke_test.gd <<'GDSCRIPT'
+          extends SceneTree
+          func _initialize() -> void:
+            call_deferred("_run")
+          func _run() -> void:
+            var packed := load("res://scenes/main/main.tscn") as PackedScene
+            if packed == null:
+              push_error("MAP SMOKE: main scene failed to load")
+              quit(1)
+              return
+            var main := packed.instantiate()
+            root.add_child(main)
+            await process_frame
+            await process_frame
+            var has_player := false
+            var has_touch_ui := false
+            for child in main.get_children():
+              if child is CharacterBody3D:
+                has_player = true
+              if child is CanvasLayer:
+                has_touch_ui = true
+            var camera := get_root().get_viewport().get_camera_3d()
+            if not has_player:
+              push_error("MAP SMOKE: player was not created")
+              quit(1)
+              return
+            if camera == null:
+              push_error("MAP SMOKE: no active Camera3D")
+              quit(1)
+              return
+            if not has_touch_ui:
+              push_error("MAP SMOKE: TouchControls CanvasLayer was not created")
+              quit(1)
+              return
+            print("MAP SMOKE PASS: player, active camera and TouchControls are present")
+            quit(0)
+          GDSCRIPT
+          $GODOT --headless --path . --script tests/map_runtime_smoke_test.gd
           # Old grid/walk tests assert the previous house layout and are no longer valid.
           rm -f tests/grid_test.gd tests/grid_test.gd.uid tests/walk_test.gd tests/walk_test.gd.uid
           echo "Applied Abandoned House map update and its three focused tests."
@@ -646,6 +698,58 @@ jobs:
           p.write_text(s)
           PY
           grep -q 'var wall_t: float' scripts/levels/level_builder.gd
+          # Ensure the actual player camera becomes the active viewport camera.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("scripts/player/player.gd")
+          s = p.read_text()
+          anchor = "\tadd_child(_head)\n"
+          if anchor not in s:
+              raise SystemExit("Player camera setup anchor not found")
+          if "\t_head.make_current()\n" not in s:
+              s = s.replace(anchor, anchor + "\t_head.make_current()\n", 1)
+          p.write_text(s)
+          PY
+          grep -q '_head.make_current()' scripts/player/player.gd
+          # Runtime smoke test: main scene must create player, active camera and touch UI.
+          cat > tests/map_runtime_smoke_test.gd <<'GDSCRIPT'
+          extends SceneTree
+          func _initialize() -> void:
+            call_deferred("_run")
+          func _run() -> void:
+            var packed := load("res://scenes/main/main.tscn") as PackedScene
+            if packed == null:
+              push_error("MAP SMOKE: main scene failed to load")
+              quit(1)
+              return
+            var main := packed.instantiate()
+            root.add_child(main)
+            await process_frame
+            await process_frame
+            var has_player := false
+            var has_touch_ui := false
+            for child in main.get_children():
+              if child is CharacterBody3D:
+                has_player = true
+              if child is CanvasLayer:
+                has_touch_ui = true
+            var camera := get_root().get_viewport().get_camera_3d()
+            if not has_player:
+              push_error("MAP SMOKE: player was not created")
+              quit(1)
+              return
+            if camera == null:
+              push_error("MAP SMOKE: no active Camera3D")
+              quit(1)
+              return
+            if not has_touch_ui:
+              push_error("MAP SMOKE: TouchControls CanvasLayer was not created")
+              quit(1)
+              return
+            print("MAP SMOKE PASS: player, active camera and TouchControls are present")
+            quit(0)
+          GDSCRIPT
+          $GODOT --headless --path . --script tests/map_runtime_smoke_test.gd
           # Old grid/walk tests assert the previous house layout and are no longer valid.
           rm -f tests/grid_test.gd tests/grid_test.gd.uid tests/walk_test.gd tests/walk_test.gd.uid
           echo "Applied Abandoned House map update and its three focused tests."
