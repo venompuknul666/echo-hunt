@@ -235,6 +235,27 @@ jobs:
           test -f addons/netfox.noray/noray.gd
           test -f addons/netfox.internals/logger.gd
           test -f scenes/levels/garage_lobby.tscn
+          # Apply the approved Abandoned House map update after the pinned baseline overlays.
+          MAP_ZIP="./updates/echo-hunt-abandoned-house-map-only.zip"
+          test -s "$MAP_ZIP" || { echo "::error::Missing $MAP_ZIP"; exit 1; }
+          unzip -tq "$MAP_ZIP"
+          rm -rf /tmp/eh-abandoned-map && mkdir -p /tmp/eh-abandoned-map
+          unzip -q "$MAP_ZIP" -d /tmp/eh-abandoned-map
+          MAP_SCRIPT=$(find /tmp/eh-abandoned-map -type f -path '*/scripts/levels/abandoned_house.gd' -print -quit)
+          test -n "$MAP_SCRIPT" || { echo "::error::Map ZIP has no scripts/levels/abandoned_house.gd"; exit 1; }
+          MAP_ROOT="${MAP_SCRIPT%/scripts/levels/abandoned_house.gd}"
+          for f in abandoned_house.gd abandoned_house.gd.uid level_builder.gd level_builder.gd.uid; do
+            test -f "$MAP_ROOT/scripts/levels/$f" || { echo "::error::Map update missing scripts/levels/$f"; exit 1; }
+            cp -f "$MAP_ROOT/scripts/levels/$f" scripts/levels/
+          done
+          for f in house_test.gd house_test.gd.uid house_pockets_test.gd house_pockets_test.gd.uid van_test.gd van_test.gd.uid; do
+            test -f "$MAP_ROOT/tests/$f" || { echo "::error::Map update missing tests/$f"; exit 1; }
+            cp -f "$MAP_ROOT/tests/$f" tests/
+          done
+          # Old grid/walk tests assert the previous house layout and are no longer valid.
+          rm -f tests/grid_test.gd tests/grid_test.gd.uid tests/walk_test.gd tests/walk_test.gd.uid
+          grep -q 'abandoned_house.gd' scenes/main/main_abandoned_house.tscn
+          echo "Applied Abandoned House map update and its three focused tests."
           test -f scenes/main/main_abandoned_house.tscn
       - name: Install Godot and Xvfb
         run: |
@@ -321,7 +342,7 @@ jobs:
               echo "RESULT $t: PASSED ($ok checks OK)"
             fi
           }
-          for t in graphics_test door_test equip2_test equip3_test grid_test hide_capacity_test hide_test item_test garage_test new_items_test sw_test touch_test walk_test net_lobby_test spawn_test lobby_visual_test ceiling_pbr_test lobby_button_test; do
+          for t in graphics_test door_test equip2_test equip3_test house_test house_pockets_test van_test hide_capacity_test hide_test item_test garage_test new_items_test sw_test touch_test net_lobby_test spawn_test lobby_visual_test ceiling_pbr_test lobby_button_test; do
             run $t $GODOT --headless --script
           done
           for t in photo_test projector_test; do
@@ -581,6 +602,27 @@ jobs:
           test -f addons/netfox.noray/noray.gd
           test -f addons/netfox.internals/logger.gd
           test -f scenes/levels/garage_lobby.tscn
+          # Apply the approved Abandoned House map update after the pinned baseline overlays.
+          MAP_ZIP="./updates/echo-hunt-abandoned-house-map-only.zip"
+          test -s "$MAP_ZIP" || { echo "::error::Missing $MAP_ZIP"; exit 1; }
+          unzip -tq "$MAP_ZIP"
+          rm -rf /tmp/eh-abandoned-map && mkdir -p /tmp/eh-abandoned-map
+          unzip -q "$MAP_ZIP" -d /tmp/eh-abandoned-map
+          MAP_SCRIPT=$(find /tmp/eh-abandoned-map -type f -path '*/scripts/levels/abandoned_house.gd' -print -quit)
+          test -n "$MAP_SCRIPT" || { echo "::error::Map ZIP has no scripts/levels/abandoned_house.gd"; exit 1; }
+          MAP_ROOT="${MAP_SCRIPT%/scripts/levels/abandoned_house.gd}"
+          for f in abandoned_house.gd abandoned_house.gd.uid level_builder.gd level_builder.gd.uid; do
+            test -f "$MAP_ROOT/scripts/levels/$f" || { echo "::error::Map update missing scripts/levels/$f"; exit 1; }
+            cp -f "$MAP_ROOT/scripts/levels/$f" scripts/levels/
+          done
+          for f in house_test.gd house_test.gd.uid house_pockets_test.gd house_pockets_test.gd.uid van_test.gd van_test.gd.uid; do
+            test -f "$MAP_ROOT/tests/$f" || { echo "::error::Map update missing tests/$f"; exit 1; }
+            cp -f "$MAP_ROOT/tests/$f" tests/
+          done
+          # Old grid/walk tests assert the previous house layout and are no longer valid.
+          rm -f tests/grid_test.gd tests/grid_test.gd.uid tests/walk_test.gd tests/walk_test.gd.uid
+          grep -q 'abandoned_house.gd' scenes/main/main_abandoned_house.tscn
+          echo "Applied Abandoned House map update and its three focused tests."
           test -f scenes/main/main_abandoned_house.tscn
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 17}
