@@ -6,6 +6,7 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - name: Restore project from uploaded ZIP
@@ -341,6 +342,7 @@ jobs:
           $GODOT --headless --path . --script tests/map_runtime_smoke_test.gd
       - name: Run all tests (sequential)
         run: |
+          export TEST_TIMEOUT=120
           cat > tests/ceiling_pbr_test.gd <<'GDSCRIPT'
           extends SceneTree
           var fails := 0
