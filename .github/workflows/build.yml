@@ -212,7 +212,7 @@ jobs:
           test -f assets/textures/lobby/Fabric_Dark_BaseColor.png
           echo "Applied detailed props update."
           # Item models and lights update (UV flashlight, equipment displays, DOTS projector).
-          LIGHTS_ZIP="./updates/echo-hunt-lights-update.zip"
+          LIGHTS_ZIP="./updates/echo-hunt-lights-update (2).zip"
           test -s "$LIGHTS_ZIP" || { echo "::error::Missing $LIGHTS_ZIP"; exit 1; }
           rm -rf /tmp/eh-lights && mkdir -p /tmp/eh-lights
           unzip -tq "$LIGHTS_ZIP"
@@ -669,7 +669,7 @@ jobs:
           test -f assets/textures/lobby/Fabric_Dark_BaseColor.png
           echo "Applied detailed props update."
           # Item models and lights update (UV flashlight, equipment displays, DOTS projector).
-          LIGHTS_ZIP="./updates/echo-hunt-lights-update.zip"
+          LIGHTS_ZIP="./updates/echo-hunt-lights-update (2).zip"
           test -s "$LIGHTS_ZIP" || { echo "::error::Missing $LIGHTS_ZIP"; exit 1; }
           rm -rf /tmp/eh-lights && mkdir -p /tmp/eh-lights
           unzip -tq "$LIGHTS_ZIP"
