@@ -279,6 +279,27 @@ jobs:
           p.write_text(s)
           PY
           grep -q '_head.make_current()' scripts/player/player.gd
+          # Old grid/walk tests assert the previous house layout and are no longer valid.
+          rm -f tests/grid_test.gd tests/grid_test.gd.uid tests/walk_test.gd tests/walk_test.gd.uid
+          echo "Applied Abandoned House map update and its three focused tests."
+          test -f scenes/main/main_abandoned_house.tscn
+      - name: Install Godot and Xvfb
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1 libxcursor1 libxi6 libxinerama1 libxrandr2 libasound2t64
+          mkdir -p "$HOME/godot"
+          wget -q "https://github.com/godotengine/godot-builds/releases/download/$V-stable/Godot_v$V-stable_linux.x86_64.zip"
+          unzip -oq "Godot_v$V-stable_linux.x86_64.zip" -d "$HOME/godot"
+          GODOT_BIN="$HOME/godot/Godot_v$V-stable_linux.x86_64"
+          test -f "$GODOT_BIN" || { echo "::error::Godot binary not found: $GODOT_BIN"; find "$HOME/godot" -maxdepth 2 -type f -print; exit 1; }
+          chmod +x "$GODOT_BIN"
+          "$GODOT_BIN" --version
+          echo "GODOT=$GODOT_BIN" >> "$GITHUB_ENV"
+      - name: Import and run project
+        run: |
+          set -o pipefail
+          $GODOT --headless --import 2>&1 | tee check.log
+          $GODOT --headless --quit-after 120 2>&1 | tee -a check.log
+          ! grep -E "SCRIPT ERROR|Parse Error" check.log
           # Runtime smoke test: main scene must create player, active camera and touch UI.
           cat > tests/map_runtime_smoke_test.gd <<'GDSCRIPT'
           extends SceneTree
@@ -318,27 +339,6 @@ jobs:
             quit(0)
           GDSCRIPT
           $GODOT --headless --path . --script tests/map_runtime_smoke_test.gd
-          # Old grid/walk tests assert the previous house layout and are no longer valid.
-          rm -f tests/grid_test.gd tests/grid_test.gd.uid tests/walk_test.gd tests/walk_test.gd.uid
-          echo "Applied Abandoned House map update and its three focused tests."
-          test -f scenes/main/main_abandoned_house.tscn
-      - name: Install Godot and Xvfb
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1 libxcursor1 libxi6 libxinerama1 libxrandr2 libasound2t64
-          mkdir -p "$HOME/godot"
-          wget -q "https://github.com/godotengine/godot-builds/releases/download/$V-stable/Godot_v$V-stable_linux.x86_64.zip"
-          unzip -oq "Godot_v$V-stable_linux.x86_64.zip" -d "$HOME/godot"
-          GODOT_BIN="$HOME/godot/Godot_v$V-stable_linux.x86_64"
-          test -f "$GODOT_BIN" || { echo "::error::Godot binary not found: $GODOT_BIN"; find "$HOME/godot" -maxdepth 2 -type f -print; exit 1; }
-          chmod +x "$GODOT_BIN"
-          "$GODOT_BIN" --version
-          echo "GODOT=$GODOT_BIN" >> "$GITHUB_ENV"
-      - name: Import and run project
-        run: |
-          set -o pipefail
-          $GODOT --headless --import 2>&1 | tee check.log
-          $GODOT --headless --quit-after 120 2>&1 | tee -a check.log
-          ! grep -E "SCRIPT ERROR|Parse Error" check.log
       - name: Run all tests (sequential)
         run: |
           cat > tests/ceiling_pbr_test.gd <<'GDSCRIPT'
@@ -711,45 +711,6 @@ jobs:
           p.write_text(s)
           PY
           grep -q '_head.make_current()' scripts/player/player.gd
-          # Runtime smoke test: main scene must create player, active camera and touch UI.
-          cat > tests/map_runtime_smoke_test.gd <<'GDSCRIPT'
-          extends SceneTree
-          func _initialize() -> void:
-            call_deferred("_run")
-          func _run() -> void:
-            var packed := load("res://scenes/main/main.tscn") as PackedScene
-            if packed == null:
-              push_error("MAP SMOKE: main scene failed to load")
-              quit(1)
-              return
-            var main := packed.instantiate()
-            root.add_child(main)
-            await process_frame
-            await process_frame
-            var has_player := false
-            var has_touch_ui := false
-            for child in main.get_children():
-              if child is CharacterBody3D:
-                has_player = true
-              if child is CanvasLayer:
-                has_touch_ui = true
-            var camera := get_root().get_viewport().get_camera_3d()
-            if not has_player:
-              push_error("MAP SMOKE: player was not created")
-              quit(1)
-              return
-            if camera == null:
-              push_error("MAP SMOKE: no active Camera3D")
-              quit(1)
-              return
-            if not has_touch_ui:
-              push_error("MAP SMOKE: TouchControls CanvasLayer was not created")
-              quit(1)
-              return
-            print("MAP SMOKE PASS: player, active camera and TouchControls are present")
-            quit(0)
-          GDSCRIPT
-          $GODOT --headless --path . --script tests/map_runtime_smoke_test.gd
           # Old grid/walk tests assert the previous house layout and are no longer valid.
           rm -f tests/grid_test.gd tests/grid_test.gd.uid tests/walk_test.gd tests/walk_test.gd.uid
           echo "Applied Abandoned House map update and its three focused tests."
