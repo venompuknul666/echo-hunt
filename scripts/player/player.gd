@@ -28,6 +28,7 @@ func _ready() -> void:
 	add_child(_col)
 	_set_height(1.8)
 	add_child(_head)
+	_head.make_current()
 	_head.position.y = 1.65
 	_torch.spot_range = 12.0
 	_torch.spot_angle = 28.0
