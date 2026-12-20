@@ -252,6 +252,20 @@ jobs:
             test -f "$MAP_ROOT/tests/$f" || { echo "::error::Map update missing tests/$f"; exit 1; }
             cp -f "$MAP_ROOT/tests/$f" tests/
           done
+          # Keep the shared builder compatible with the garage API while using the house map's wall thickness.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("scripts/levels/level_builder.gd")
+          s = p.read_text()
+          old = "const WALL_T := 0.2"
+          if old in s:
+              s = s.replace(old, "var wall_t: float = 0.2", 1)
+              s = s.replace("WALL_T", "wall_t")
+          elif "var wall_t: float" not in s:
+              raise SystemExit("level_builder.gd has no compatible wall thickness declaration")
+          p.write_text(s)
+          PY
+          grep -q 'var wall_t: float' scripts/levels/level_builder.gd
           # Old grid/walk tests assert the previous house layout and are no longer valid.
           rm -f tests/grid_test.gd tests/grid_test.gd.uid tests/walk_test.gd tests/walk_test.gd.uid
           echo "Applied Abandoned House map update and its three focused tests."
@@ -618,6 +632,20 @@ jobs:
             test -f "$MAP_ROOT/tests/$f" || { echo "::error::Map update missing tests/$f"; exit 1; }
             cp -f "$MAP_ROOT/tests/$f" tests/
           done
+          # Keep the shared builder compatible with the garage API while using the house map's wall thickness.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("scripts/levels/level_builder.gd")
+          s = p.read_text()
+          old = "const WALL_T := 0.2"
+          if old in s:
+              s = s.replace(old, "var wall_t: float = 0.2", 1)
+              s = s.replace("WALL_T", "wall_t")
+          elif "var wall_t: float" not in s:
+              raise SystemExit("level_builder.gd has no compatible wall thickness declaration")
+          p.write_text(s)
+          PY
+          grep -q 'var wall_t: float' scripts/levels/level_builder.gd
           # Old grid/walk tests assert the previous house layout and are no longer valid.
           rm -f tests/grid_test.gd tests/grid_test.gd.uid tests/walk_test.gd tests/walk_test.gd.uid
           echo "Applied Abandoned House map update and its three focused tests."
