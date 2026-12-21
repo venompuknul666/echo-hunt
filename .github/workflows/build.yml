@@ -353,7 +353,7 @@ jobs:
         run: |
           export TEST_TIMEOUT=120
           # The optional projector test in the map ZIP predates the current DotsProjector API and map layout.
-          cp ci/projector_test.gd tests/projector_test.gd
+          cp .github/ci/projector_test.gd tests/projector_test.gd
           cat > tests/ceiling_pbr_test.gd <<'GDSCRIPT'
           extends SceneTree
           var fails := 0
