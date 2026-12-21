@@ -258,7 +258,7 @@ jobs:
           test -f addons/netfox.internals/logger.gd
           test -f scenes/levels/garage_lobby.tscn
           # Apply the approved Abandoned House map update after the pinned baseline overlays.
-          MAP_ZIP="./updates/echo-hunt-abandoned-house-map-only.zip"
+          MAP_ZIP="./updates/echo-hunt-abandoned-house-map-only-2.zip"
           test -s "$MAP_ZIP" || { echo "::error::Missing $MAP_ZIP"; exit 1; }
           unzip -tq "$MAP_ZIP"
           rm -rf /tmp/eh-abandoned-map && mkdir -p /tmp/eh-abandoned-map
