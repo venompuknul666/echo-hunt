@@ -56,7 +56,7 @@ func _initialize() -> void:
 
 	# Targeting and touch-button input are covered by the dedicated player/UI tests.
 	# Here, exercise the same inventory API directly so this test isolates projector behaviour.
-	var accepted := player.pick_up(item._snapshot())
+	var accepted: bool = player.pick_up(item._snapshot())
 	chk("projector is accepted into the player's inventory", accepted and player.inventory.size() == 1 and player.inventory[0].kind == "dots")
 	item.queue_free()
 	await w(2)
@@ -145,7 +145,7 @@ func _initialize() -> void:
 		await w(30)
 		if dropped_projector != null:
 			chk("dropped projector remains active when player moves away", dropped_projector._mmi.multimesh.visible_instance_count > 100)
-		var repicked := player.pick_up(dropped._snapshot())
+		var repicked: bool = player.pick_up(dropped._snapshot())
 		chk("projector can be picked up again without duplication", repicked and player.inventory.size() == 1 and player.inventory[0].kind == "dots")
 		dropped.queue_free()
 		await w(2)
