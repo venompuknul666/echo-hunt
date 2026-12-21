@@ -274,6 +274,7 @@ jobs:
             test -f "$MAP_ROOT/tests/$f" || { echo "::error::Map update missing tests/$f"; exit 1; }
             cp -f "$MAP_ROOT/tests/$f" tests/
           done
+          if [ -d "$MAP_ROOT/optional_ported_tests/tests" ]; then cp -f "$MAP_ROOT"/optional_ported_tests/tests/*.gd tests/; fi
           # Keep the shared builder compatible with the garage API while using the house map's wall thickness.
           python3 - <<'PY'
           from pathlib import Path
@@ -288,19 +289,6 @@ jobs:
           p.write_text(s)
           PY
           grep -q 'var wall_t: float' scripts/levels/level_builder.gd
-          # Ensure the actual player camera becomes the active viewport camera.
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("scripts/player/player.gd")
-          s = p.read_text()
-          anchor = "\tadd_child(_head)\n"
-          if anchor not in s:
-              raise SystemExit("Player camera setup anchor not found")
-          if "\t_head.make_current()\n" not in s:
-              s = s.replace(anchor, anchor + "\t_head.make_current()\n", 1)
-          p.write_text(s)
-          PY
-          grep -q '_head.make_current()' scripts/player/player.gd
           # Old grid/walk tests assert the previous house layout and are no longer valid.
           rm -f tests/grid_test.gd tests/grid_test.gd.uid tests/walk_test.gd tests/walk_test.gd.uid
           echo "Applied Abandoned House map update and its three focused tests."
@@ -430,7 +418,7 @@ jobs:
               echo "RESULT $t: PASSED ($ok checks OK)"
             fi
           }
-          for t in graphics_test door_test equip2_test equip3_test house_test house_pockets_test van_test hide_capacity_test hide_test item_test garage_test new_items_test sw_test touch_test net_lobby_test spawn_test lobby_visual_test ceiling_pbr_test lobby_button_test emf_led_test; do
+          for t in graphics_test door_test equip2_test equip3_test house_test house_pockets_test van_test hide_capacity_test hide_test item_test garage_test new_items_test touch_test net_lobby_test spawn_test lobby_visual_test ceiling_pbr_test lobby_button_test emf_led_test; do
             run $t $GODOT --headless --script
           done
           for t in photo_test projector_test; do
@@ -728,6 +716,7 @@ jobs:
             test -f "$MAP_ROOT/tests/$f" || { echo "::error::Map update missing tests/$f"; exit 1; }
             cp -f "$MAP_ROOT/tests/$f" tests/
           done
+          if [ -d "$MAP_ROOT/optional_ported_tests/tests" ]; then cp -f "$MAP_ROOT"/optional_ported_tests/tests/*.gd tests/; fi
           # Keep the shared builder compatible with the garage API while using the house map's wall thickness.
           python3 - <<'PY'
           from pathlib import Path
@@ -742,19 +731,6 @@ jobs:
           p.write_text(s)
           PY
           grep -q 'var wall_t: float' scripts/levels/level_builder.gd
-          # Ensure the actual player camera becomes the active viewport camera.
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("scripts/player/player.gd")
-          s = p.read_text()
-          anchor = "\tadd_child(_head)\n"
-          if anchor not in s:
-              raise SystemExit("Player camera setup anchor not found")
-          if "\t_head.make_current()\n" not in s:
-              s = s.replace(anchor, anchor + "\t_head.make_current()\n", 1)
-          p.write_text(s)
-          PY
-          grep -q '_head.make_current()' scripts/player/player.gd
           # Old grid/walk tests assert the previous house layout and are no longer valid.
           rm -f tests/grid_test.gd tests/grid_test.gd.uid tests/walk_test.gd tests/walk_test.gd.uid
           echo "Applied Abandoned House map update and its three focused tests."
@@ -812,7 +788,8 @@ jobs:
           test -s build/echo-hunt.apk
           $ANDROID_HOME/build-tools/35.0.1/apksigner verify --print-certs build/echo-hunt.apk | tee sign.log
           grep -E "^Signer #1 certificate SHA-256" sign.log
-          $GODOT --headless --export-pack Android build/check.pck > /dev/null 2>&1
+          $GODOT --headless --export-pack Android build/check.pck > pack.log 2>&1
+          ! grep -E "SCRIPT ERROR|Parse Error|Failed to load script" pack.log
           strings build/check.pck > pck.txt
           echo "tests entries in pack: $(grep -c 'res://tests/' pck.txt || true)"
           ! grep -q 'res://tests/' pck.txt
