@@ -352,6 +352,14 @@ jobs:
       - name: Run all tests (sequential)
         run: |
           export TEST_TIMEOUT=120
+          echo "::group::DIAGNOSTIC SOURCE SNAPSHOT"
+          echo "--- scripts/equipment/dots_projector.gd ---"
+          sed -n '1,300p' scripts/equipment/dots_projector.gd
+          echo "--- tests/projector_test.gd ---"
+          sed -n '1,340p' tests/projector_test.gd
+          echo "--- tests/house_test.gd ---"
+          sed -n '1,340p' tests/house_test.gd
+          echo "::endgroup::"
           cat > tests/ceiling_pbr_test.gd <<'GDSCRIPT'
           extends SceneTree
           var fails := 0
