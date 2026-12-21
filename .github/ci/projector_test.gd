@@ -109,18 +109,19 @@ func _initialize() -> void:
 	sphere.radius = 0.004
 	var space := root.get_world_3d().direct_space_state
 	var hemispheres := {"+x": 0, "-x": 0, "+z": 0, "-z": 0, "up": 0, "down": 0}
-	for point in positions:
+	for idx in positions.size():
+		var point: Vector3 = positions[idx]
 		if held.global_position.distance_to(point) > held.max_range + 0.25:
 			within_range = false
-		# Collision checks are sampled to keep the CI test fast on the software renderer.
-		if positions.find(point) < 200:
+		if idx < 200:
+			# Sample collision checks to keep CI fast on the software renderer.
 			var query := PhysicsShapeQueryParameters3D.new()
 			query.shape = sphere
 			query.transform = Transform3D(Basis(), point)
 			query.collision_mask = 1
 			var contacts := space.collide_shape(query, 8)
-			for i in range(0, contacts.size() - 1, 2):
-				if (contacts[i] as Vector3).distance_to(contacts[i + 1]) > 0.01:
+			for contact_idx in range(0, contacts.size() - 1, 2):
+				if (contacts[contact_idx] as Vector3).distance_to(contacts[contact_idx + 1]) > 0.01:
 					no_penetration = false
 		var direction: Vector3 = point - held.global_position
 		if direction.x > 0.0: hemispheres["+x"] += 1
