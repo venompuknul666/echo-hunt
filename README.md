@@ -21,3 +21,5 @@ Mobile co-op paranormal investigation game built with Godot 4.7.2.
 
 ## CI
 Open the [Actions page](../../actions) to inspect test results and download the Android APK artifact.
+
+<!-- build-inputs-restored-from-archive-and-updates -->
