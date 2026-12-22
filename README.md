@@ -58,3 +58,5 @@ Open the [Actions page](../../actions) to inspect test results and download the 
 <!-- ci: verify DOTS test synchronization fix -->
 
 <!-- ci: inspect crucifix test expectation -->
+
+<!-- ci: execute crucifix diagnostics -->
