@@ -44,3 +44,5 @@ Open the [Actions page](../../actions) to inspect test results and download the 
 <!-- ci: inspect DOTS projector source -->
 
 <!-- ci: run diagnostics against latest workflow -->
+
+<!-- ci: retry DOTS source inspection -->
