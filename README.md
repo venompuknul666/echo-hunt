@@ -37,3 +37,6 @@ Open the [Actions page](../../actions) to inspect test results and download the 
 <!-- trigger-build-graphics-settings-fix -->
 
 <!-- trigger-build-graphics-tier-fix -->
+
+
+<!-- ci: validate current DOTS projector test -->
