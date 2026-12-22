@@ -12,6 +12,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Restore archived legacy ZIP inputs only when the root copy is absent.
+          # Newer root uploads always take precedence over archived copies.
+          for ARCHIVE_ZIP in archive/legacy-overlays/*.zip; do
+            [ -f "$ARCHIVE_ZIP" ] || continue
+            ZIP_NAME="${ARCHIVE_ZIP##*/}"
+            if [ ! -f "./$ZIP_NAME" ]; then
+              cp "$ARCHIVE_ZIP" "./$ZIP_NAME"
+              echo "Restored archived workflow input: $ZIP_NAME"
+            fi
+          done
           cp tests/garage_shots.gd /tmp/garage_shots.gd
           ZIP="./echo-hunt-garage-lobby-fixed.zip"
           test -f "$ZIP" || { echo "::error::Missing $ZIP"; exit 1; }
@@ -465,6 +475,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Restore archived legacy ZIP inputs only when the root copy is absent.
+          # Newer root uploads always take precedence over archived copies.
+          for ARCHIVE_ZIP in archive/legacy-overlays/*.zip; do
+            [ -f "$ARCHIVE_ZIP" ] || continue
+            ZIP_NAME="${ARCHIVE_ZIP##*/}"
+            if [ ! -f "./$ZIP_NAME" ]; then
+              cp "$ARCHIVE_ZIP" "./$ZIP_NAME"
+              echo "Restored archived workflow input: $ZIP_NAME"
+            fi
+          done
           ZIP="./echo-hunt-garage-lobby-fixed.zip"
           test -f "$ZIP" || { echo "::error::Missing $ZIP"; exit 1; }
           mkdir -p /tmp/eh-project
