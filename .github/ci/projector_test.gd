@@ -79,14 +79,14 @@ func _initialize() -> void:
 	player.use_equipment()
 	await w(45)
 	print("DEBUG projector pos=", held.global_position, " player=", player.global_position, " enabled=", held.enabled, " scanning=", held._scanning, " cursor=", held._cursor, " pos_count=", held._pos.size(), " exclude_count=", held.exclude.size(), " origin=", held._origin)
-	var debug_space := main.get_world_3d().direct_space_state
+	var debug_space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
 	for direction in [Vector3.DOWN, Vector3.UP, Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]:
 		var debug_query := PhysicsRayQueryParameters3D.new()
 		debug_query.from = held.global_position
 		debug_query.to = held.global_position + direction * held.max_range
 		debug_query.collision_mask = 1
 		debug_query.exclude = [player.get_rid()]
-		var debug_hit := debug_space.intersect_ray(debug_query)
+		var debug_hit: Dictionary = debug_space.intersect_ray(debug_query)
 		print("DEBUG ray ", direction, " hit=", debug_hit.get("collider", null), " point=", debug_hit.get("position", Vector3.ZERO))
 	chk("EQUIP switches the projector on", held.enabled and player.inventory[0].get("on", false))
 
