@@ -171,7 +171,7 @@ jobs:
             [ -f "$REQUIRED_UPDATE_ZIP" ] || continue
             cp -f "$REQUIRED_UPDATE_ZIP" "./${REQUIRED_UPDATE_ZIP##*/}"
           done
-          SETTINGS_ZIP="./echo-hunt-settings-update.zip"
+          SETTINGS_ZIP="./updates/echo-hunt-settings-update.zip"
           test -s "$SETTINGS_ZIP" || { echo "::error::Missing $SETTINGS_ZIP"; exit 1; }
           rm -rf /tmp/eh-settings && mkdir -p /tmp/eh-settings
           unzip -tq "$SETTINGS_ZIP"
@@ -183,7 +183,7 @@ jobs:
           cp -f /tmp/eh-settings/scripts/core/*.gd scripts/core/
           cp -f /tmp/eh-settings/scripts/ui/*.gd scripts/ui/
           cp -f /tmp/eh-settings/scripts/levels/*.gd scripts/levels/
-          for TZ in ./echo-hunt-settings-textures-*.zip; do
+          for TZ in ./updates/echo-hunt-settings-textures-*.zip; do
             test -s "$TZ" || { echo "::error::Missing texture ZIP $TZ"; exit 1; }
             unzip -tq "$TZ"
             unzip -qo "$TZ" -d /tmp/eh-settings
@@ -220,7 +220,7 @@ jobs:
           grep -q 'TORCH_SHADOWS' scripts/player/player.gd
           echo "Applied settings/graphics/texture update after the flashlight patch."
           # Detailed props (separate furniture parts, desk lamp / board light fix): applied after the settings update.
-          DETAIL_ZIP="./echo-hunt-detail-update.zip"
+          DETAIL_ZIP="./updates/echo-hunt-detail-update.zip"
           test -s "$DETAIL_ZIP" || { echo "::error::Missing $DETAIL_ZIP"; exit 1; }
           rm -rf /tmp/eh-detail && mkdir -p /tmp/eh-detail
           unzip -tq "$DETAIL_ZIP"
@@ -249,7 +249,7 @@ jobs:
           grep -q 'func _board_strings' scripts/levels/garage_lobby.gd
           echo "Applied gadget models / van / board update."
           # Item models in more detail + lights (UV torch, glowsticks, DOTS projector): applied after the props update.
-          LIGHTS_ZIP="./echo-hunt-lights-update.zip"
+          LIGHTS_ZIP="./updates/echo-hunt-lights-update.zip"
           test -s "$LIGHTS_ZIP" || { echo "::error::Missing $LIGHTS_ZIP"; exit 1; }
           rm -rf /tmp/eh-lights && mkdir -p /tmp/eh-lights
           unzip -tq "$LIGHTS_ZIP"
