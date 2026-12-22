@@ -370,6 +370,8 @@ jobs:
           # Replace old coordinate-based tests with versions ported to the new map.
           cp -f /tmp/eh-map/optional_ported_tests/tests/*.gd tests/
           cp -f /tmp/eh-map/tests/*.gd tests/
+          # Use the maintained DOTS integration test for the current map and projector API.
+          cp -f .github/ci/projector_test.gd tests/projector_test.gd
           grep -q 'var wall_t' scripts/levels/level_builder.gd
           grep -q 'b.wall_h = wall_h' scripts/levels/abandoned_house.gd
           grep -q 'func get_spawn_yaw(index' scripts/levels/abandoned_house.gd
@@ -894,6 +896,8 @@ jobs:
           # Replace old coordinate-based tests with versions ported to the new map.
           cp -f /tmp/eh-map/optional_ported_tests/tests/*.gd tests/
           cp -f /tmp/eh-map/tests/*.gd tests/
+          # Use the maintained DOTS integration test for the current map and projector API.
+          cp -f .github/ci/projector_test.gd tests/projector_test.gd
           grep -q 'var wall_t' scripts/levels/level_builder.gd
           grep -q 'b.wall_h = wall_h' scripts/levels/abandoned_house.gd
           grep -q 'func get_spawn_yaw(index' scripts/levels/abandoned_house.gd
