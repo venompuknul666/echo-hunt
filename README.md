@@ -29,3 +29,5 @@ Open the [Actions page](../../actions) to inspect test results and download the 
 <!-- trigger-build-direct-update-paths -->
 
 <!-- trigger-build-updates-paths-both-jobs -->
+
+<!-- trigger-build-optional-legacy-overlays -->
