@@ -166,6 +166,11 @@ jobs:
           grep -q "TORCH_SHADOWS" scripts/player/player.gd
           echo "Applied flashlight patch to the final active player.gd."
           # Settings / graphics tiers / textures update: applied AFTER the flashlight patch.
+          # Bring update archives from the tracked updates folder into the build workspace.
+          for REQUIRED_UPDATE_ZIP in updates/*.zip; do
+            [ -f "$REQUIRED_UPDATE_ZIP" ] || continue
+            cp -f "$REQUIRED_UPDATE_ZIP" "./${REQUIRED_UPDATE_ZIP##*/}"
+          done
           SETTINGS_ZIP="./echo-hunt-settings-update.zip"
           test -s "$SETTINGS_ZIP" || { echo "::error::Missing $SETTINGS_ZIP"; exit 1; }
           rm -rf /tmp/eh-settings && mkdir -p /tmp/eh-settings
