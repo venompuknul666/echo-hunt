@@ -40,3 +40,5 @@ Open the [Actions page](../../actions) to inspect test results and download the 
 
 
 <!-- ci: validate current DOTS projector test -->
+
+<!-- ci: inspect DOTS projector source -->
