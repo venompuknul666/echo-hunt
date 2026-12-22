@@ -33,3 +33,5 @@ Open the [Actions page](../../actions) to inspect test results and download the 
 <!-- trigger-build-optional-legacy-overlays -->
 
 <!-- trigger-build-graphics-settings-debug -->
+
+<!-- trigger-build-graphics-settings-fix -->
