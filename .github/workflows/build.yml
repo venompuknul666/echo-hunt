@@ -41,6 +41,9 @@ jobs:
           rsync -a --delete --exclude='.git/' --exclude='.github/' --exclude='*.zip' --exclude='addons/' "$PROJECT_ROOT"/ ./
           test -f project.godot
           echo "Restored project archive while preserving repository addons/: $ZIP"
+          for REQUIRED_OVERLAY in echo-hunt-detail2-update.zip echo-hunt-props-update.zip echo-hunt-lobby-decor.zip; do
+            test -s "./$REQUIRED_OVERLAY" || { echo "::error::Missing required archive $REQUIRED_OVERLAY (upload it to repository root)"; exit 1; }
+          done
           STAGE_ZIP="./echo-hunt-stage-a-lobby-v2.zip"
           test -f "$STAGE_ZIP" || { echo "::error::Missing $STAGE_ZIP"; exit 1; }
           mkdir -p /tmp/eh-stage-a
@@ -253,7 +256,7 @@ jobs:
             echo "Optional historical overlay not present; later detail overlays provide final models: ./echo-hunt-props-update.zip"
           fi
           # Item models in more detail + lights (UV torch, glowsticks, DOTS projector): applied after the props update.
-          LIGHTS_ZIP="./updates/echo-hunt-lights-update.zip"
+          LIGHTS_ZIP="./updates/echo-hunt-lights-update (2).zip"
           test -s "$LIGHTS_ZIP" || { echo "::error::Missing $LIGHTS_ZIP"; exit 1; }
           rm -rf /tmp/eh-lights && mkdir -p /tmp/eh-lights
           unzip -tq "$LIGHTS_ZIP"
@@ -353,6 +356,25 @@ jobs:
           grep -q 'func add_lathe' scripts/equipment/gadget_models.gd
           grep -q 'hero := false' scripts/equipment/gadgets.gd
           echo "Applied detail 5 update."
+          # Restore the latest multi-floor Abandoned House map after all other overlays.
+          MAP_ZIP="./updates/echo-hunt-abandoned-house-map-only-2.zip"
+          test -s "$MAP_ZIP" || { echo "::error::Missing $MAP_ZIP"; exit 1; }
+          rm -rf /tmp/eh-map && mkdir -p /tmp/eh-map
+          unzip -tq "$MAP_ZIP"
+          unzip -q "$MAP_ZIP" -d /tmp/eh-map
+          test -s /tmp/eh-map/scripts/levels/level_builder.gd
+          test -s /tmp/eh-map/scripts/levels/abandoned_house.gd
+          cp -f /tmp/eh-map/scripts/levels/level_builder.gd scripts/levels/
+          cp -f /tmp/eh-map/scripts/levels/abandoned_house.gd scripts/levels/
+          cp -f /tmp/eh-map/scripts/levels/*.uid scripts/levels/
+          # Replace old coordinate-based tests with versions ported to the new map.
+          cp -f /tmp/eh-map/optional_ported_tests/tests/*.gd tests/
+          cp -f /tmp/eh-map/tests/*.gd tests/
+          grep -q 'var wall_t' scripts/levels/level_builder.gd
+          grep -q 'builder.wall_t' scripts/levels/abandoned_house.gd
+          grep -q 'func get_spawn_yaw(index' scripts/levels/abandoned_house.gd
+          ! grep -q 'LevelBuilder.WALL_T' scripts/levels/abandoned_house.gd
+          echo "Applied Abandoned House map revision 2 and its map-specific tests."
           # Compatibility fallback for builds where the historical detail2 archive is unavailable.
           python3 - <<'PY'
           from pathlib import Path
@@ -487,7 +509,7 @@ jobs:
               echo "RESULT $t: PASSED ($ok checks OK)"
             fi
           }
-          for t in graphics_test door_test equip2_test equip3_test grid_test hide_capacity_test hide_test item_test garage_test new_items_test sw_test touch_test walk_test net_lobby_test spawn_test lobby_visual_test ceiling_pbr_test lobby_button_test options_test rbox_test; do
+          for t in graphics_test door_test equip2_test equip3_test hide_capacity_test hide_test house_pockets_test house_test item_test touch_test net_lobby_test spawn_test van_test lobby_visual_test ceiling_pbr_test lobby_button_test options_test rbox_test; do
             run $t $GODOT --headless --script
           done
           for t in photo_test projector_test; do
@@ -548,6 +570,9 @@ jobs:
           rsync -a --delete --exclude='.git/' --exclude='.github/' --exclude='*.zip' --exclude='addons/' "$PROJECT_ROOT"/ ./
           test -f project.godot
           echo "Restored project archive while preserving repository addons/: $ZIP"
+          for REQUIRED_OVERLAY in echo-hunt-detail2-update.zip echo-hunt-props-update.zip echo-hunt-lobby-decor.zip; do
+            test -s "./$REQUIRED_OVERLAY" || { echo "::error::Missing required archive $REQUIRED_OVERLAY (upload it to repository root)"; exit 1; }
+          done
           STAGE_ZIP="./echo-hunt-stage-a-lobby-v2.zip"
           test -f "$STAGE_ZIP" || { echo "::error::Missing $STAGE_ZIP"; exit 1; }
           mkdir -p /tmp/eh-stage-a
@@ -755,7 +780,7 @@ jobs:
             echo "Optional historical overlay not present; later detail overlays provide final models: ./echo-hunt-props-update.zip"
           fi
           # Item models in more detail + lights (UV torch, glowsticks, DOTS projector): applied after the props update.
-          LIGHTS_ZIP="./updates/echo-hunt-lights-update.zip"
+          LIGHTS_ZIP="./updates/echo-hunt-lights-update (2).zip"
           test -s "$LIGHTS_ZIP" || { echo "::error::Missing $LIGHTS_ZIP"; exit 1; }
           rm -rf /tmp/eh-lights && mkdir -p /tmp/eh-lights
           unzip -tq "$LIGHTS_ZIP"
@@ -855,6 +880,25 @@ jobs:
           grep -q 'func add_lathe' scripts/equipment/gadget_models.gd
           grep -q 'hero := false' scripts/equipment/gadgets.gd
           echo "Applied detail 5 update."
+          # Restore the latest multi-floor Abandoned House map after all other overlays.
+          MAP_ZIP="./updates/echo-hunt-abandoned-house-map-only-2.zip"
+          test -s "$MAP_ZIP" || { echo "::error::Missing $MAP_ZIP"; exit 1; }
+          rm -rf /tmp/eh-map && mkdir -p /tmp/eh-map
+          unzip -tq "$MAP_ZIP"
+          unzip -q "$MAP_ZIP" -d /tmp/eh-map
+          test -s /tmp/eh-map/scripts/levels/level_builder.gd
+          test -s /tmp/eh-map/scripts/levels/abandoned_house.gd
+          cp -f /tmp/eh-map/scripts/levels/level_builder.gd scripts/levels/
+          cp -f /tmp/eh-map/scripts/levels/abandoned_house.gd scripts/levels/
+          cp -f /tmp/eh-map/scripts/levels/*.uid scripts/levels/
+          # Replace old coordinate-based tests with versions ported to the new map.
+          cp -f /tmp/eh-map/optional_ported_tests/tests/*.gd tests/
+          cp -f /tmp/eh-map/tests/*.gd tests/
+          grep -q 'var wall_t' scripts/levels/level_builder.gd
+          grep -q 'builder.wall_t' scripts/levels/abandoned_house.gd
+          grep -q 'func get_spawn_yaw(index' scripts/levels/abandoned_house.gd
+          ! grep -q 'LevelBuilder.WALL_T' scripts/levels/abandoned_house.gd
+          echo "Applied Abandoned House map revision 2 and its map-specific tests."
           # Compatibility fallback for builds where the historical detail2 archive is unavailable.
           python3 - <<'PY'
           from pathlib import Path
