@@ -446,7 +446,7 @@ jobs:
       - name: Inspect active DOTS projector implementation
         run: |
           echo "=== DOTS-related GDScript files ==="
-          find scripts -type f -iname "*dots*.gd" -print -exec sed -n "1,320p" {} \\;
+          for f in $(find scripts -type f -iname "*dots*.gd"); do echo "=== $f ==="; sed -n "1,320p" "$f"; done
           echo "=== DotsProjector references ==="
           grep -R -n -E "class_name DotsProjector|DotsProjector|visible_instance_count|ray_count" scripts/equipment scripts/player || true
       - name: Run all tests (sequential)
