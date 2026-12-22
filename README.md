@@ -27,3 +27,5 @@ Open the [Actions page](../../actions) to inspect test results and download the 
 <!-- trigger-build-zip-copy-fix-2 -->
 
 <!-- trigger-build-direct-update-paths -->
+
+<!-- trigger-build-updates-paths-both-jobs -->
