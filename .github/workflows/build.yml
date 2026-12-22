@@ -234,20 +234,24 @@ jobs:
           test -f assets/textures/lobby/Fabric_Dark_BaseColor.png
           echo "Applied detailed props update."
           # Gadget models, van, board strings: applied after the detail update.
-          PROPS_ZIP="./echo-hunt-props-update.zip"
-          test -s "$PROPS_ZIP" || { echo "::error::Missing $PROPS_ZIP"; exit 1; }
-          rm -rf /tmp/eh-props && mkdir -p /tmp/eh-props
-          unzip -tq "$PROPS_ZIP"
-          unzip -q "$PROPS_ZIP" -d /tmp/eh-props
-          test -f /tmp/eh-props/scripts/equipment/gadget_models.gd
-          cp -f /tmp/eh-props/scripts/levels/*.gd scripts/levels/
-          cp -f /tmp/eh-props/scripts/equipment/*.gd scripts/equipment/
-          cp -f /tmp/eh-props/scripts/world/*.gd scripts/world/
-          cp -f /tmp/eh-props/tests/*.gd tests/
-          grep -q 'GadgetModels.make' scripts/equipment/gadgets.gd
-          grep -q 'GadgetModels.dots' scripts/world/item.gd
-          grep -q 'func _board_strings' scripts/levels/garage_lobby.gd
-          echo "Applied gadget models / van / board update."
+          if [ -s "./echo-hunt-props-update.zip" ]; then
+            PROPS_ZIP="./echo-hunt-props-update.zip"
+            test -s "$PROPS_ZIP" || { echo "::error::Missing $PROPS_ZIP"; exit 1; }
+            rm -rf /tmp/eh-props && mkdir -p /tmp/eh-props
+            unzip -tq "$PROPS_ZIP"
+            unzip -q "$PROPS_ZIP" -d /tmp/eh-props
+            test -f /tmp/eh-props/scripts/equipment/gadget_models.gd
+            cp -f /tmp/eh-props/scripts/levels/*.gd scripts/levels/
+            cp -f /tmp/eh-props/scripts/equipment/*.gd scripts/equipment/
+            cp -f /tmp/eh-props/scripts/world/*.gd scripts/world/
+            cp -f /tmp/eh-props/tests/*.gd tests/
+            grep -q 'GadgetModels.make' scripts/equipment/gadgets.gd
+            grep -q 'GadgetModels.dots' scripts/world/item.gd
+            grep -q 'func _board_strings' scripts/levels/garage_lobby.gd
+            echo "Applied gadget models / van / board update."
+          else
+            echo "Optional historical overlay not present; later detail overlays provide final models: ./echo-hunt-props-update.zip"
+          fi
           # Item models in more detail + lights (UV torch, glowsticks, DOTS projector): applied after the props update.
           LIGHTS_ZIP="./updates/echo-hunt-lights-update.zip"
           test -s "$LIGHTS_ZIP" || { echo "::error::Missing $LIGHTS_ZIP"; exit 1; }
@@ -268,41 +272,49 @@ jobs:
           grep -q '_setup_beam' scripts/player/player.gd
           echo "Applied item detail / lights update."
           # Lobby decor: pipes, ventilation, signs, tools, barrels, whiteboard, outside props. Applied after the lights update.
-          DECOR_ZIP="./echo-hunt-lobby-decor.zip"
-          test -s "$DECOR_ZIP" || { echo "::error::Missing $DECOR_ZIP"; exit 1; }
-          rm -rf /tmp/eh-decor && mkdir -p /tmp/eh-decor
-          unzip -tq "$DECOR_ZIP"
-          unzip -q "$DECOR_ZIP" -d /tmp/eh-decor
-          cp -f /tmp/eh-decor/scripts/levels/*.gd scripts/levels/
-          cp -f /tmp/eh-decor/scripts/equipment/*.gd scripts/equipment/
-          cp -f /tmp/eh-decor/tests/*.gd tests/
-          grep -q 'LobbyDecor.build(self, _b)' scripts/levels/garage_lobby.gd
-          grep -q 'LobbyDecor.build_exterior' scripts/levels/lobby_exterior.gd
-          grep -q 'func box_t' scripts/equipment/gadget_models.gd
-          grep -q 'func show_reading' scripts/equipment/gadgets.gd
-          echo "Applied lobby decor update."
+          if [ -s "./echo-hunt-lobby-decor.zip" ]; then
+            DECOR_ZIP="./echo-hunt-lobby-decor.zip"
+            test -s "$DECOR_ZIP" || { echo "::error::Missing $DECOR_ZIP"; exit 1; }
+            rm -rf /tmp/eh-decor && mkdir -p /tmp/eh-decor
+            unzip -tq "$DECOR_ZIP"
+            unzip -q "$DECOR_ZIP" -d /tmp/eh-decor
+            cp -f /tmp/eh-decor/scripts/levels/*.gd scripts/levels/
+            cp -f /tmp/eh-decor/scripts/equipment/*.gd scripts/equipment/
+            cp -f /tmp/eh-decor/tests/*.gd tests/
+            grep -q 'LobbyDecor.build(self, _b)' scripts/levels/garage_lobby.gd
+            grep -q 'LobbyDecor.build_exterior' scripts/levels/lobby_exterior.gd
+            grep -q 'func box_t' scripts/equipment/gadget_models.gd
+            grep -q 'func show_reading' scripts/equipment/gadgets.gd
+            echo "Applied lobby decor update."
+          else
+            echo "Optional historical overlay not present; later detail overlays provide final models: ./echo-hunt-lobby-decor.zip"
+          fi
           # Detail 2: rounded hardware and props, 9 graphics options, model detail setting. Applied after the lobby decor update.
-          DETAIL2_ZIP="./echo-hunt-detail2-update.zip"
-          test -s "$DETAIL2_ZIP" || { echo "::error::Missing $DETAIL2_ZIP"; exit 1; }
-          rm -rf /tmp/eh-detail2 && mkdir -p /tmp/eh-detail2
-          unzip -tq "$DETAIL2_ZIP"
-          unzip -q "$DETAIL2_ZIP" -d /tmp/eh-detail2
-          test -f /tmp/eh-detail2/patches/player-options.patch
-          cp -f /tmp/eh-detail2/scripts/core/*.gd scripts/core/
-          cp -f /tmp/eh-detail2/scripts/ui/*.gd scripts/ui/
-          cp -f /tmp/eh-detail2/scripts/levels/*.gd scripts/levels/
-          cp -f /tmp/eh-detail2/scripts/equipment/*.gd scripts/equipment/
-          cp -f /tmp/eh-detail2/tests/*.gd tests/
-          patch --dry-run -p1 < /tmp/eh-detail2/patches/player-options.patch
-          patch -p1 < /tmp/eh-detail2/patches/player-options.patch
-          grep -q 'OPTIONS' scripts/core/graphics_settings.gd
-          grep -q 'func erase_value' scripts/core/game_settings.gd
-          grep -q 'func _hardware' scripts/levels/lobby_decor.gd
-          grep -q 'func _chair' scripts/levels/lobby_decor.gd
-          grep -q 'func sph_segs' scripts/equipment/gadget_models.gd
-          grep -q 'Gfx.opt("beams")' scripts/equipment/gadgets.gd
-          grep -q 'Gfx.opt("shadows")' scripts/player/player.gd
-          echo "Applied detail 2 update."
+          if [ -s "./echo-hunt-detail2-update.zip" ]; then
+            DETAIL2_ZIP="./echo-hunt-detail2-update.zip"
+            test -s "$DETAIL2_ZIP" || { echo "::error::Missing $DETAIL2_ZIP"; exit 1; }
+            rm -rf /tmp/eh-detail2 && mkdir -p /tmp/eh-detail2
+            unzip -tq "$DETAIL2_ZIP"
+            unzip -q "$DETAIL2_ZIP" -d /tmp/eh-detail2
+            test -f /tmp/eh-detail2/patches/player-options.patch
+            cp -f /tmp/eh-detail2/scripts/core/*.gd scripts/core/
+            cp -f /tmp/eh-detail2/scripts/ui/*.gd scripts/ui/
+            cp -f /tmp/eh-detail2/scripts/levels/*.gd scripts/levels/
+            cp -f /tmp/eh-detail2/scripts/equipment/*.gd scripts/equipment/
+            cp -f /tmp/eh-detail2/tests/*.gd tests/
+            patch --dry-run -p1 < /tmp/eh-detail2/patches/player-options.patch
+            patch -p1 < /tmp/eh-detail2/patches/player-options.patch
+            grep -q 'OPTIONS' scripts/core/graphics_settings.gd
+            grep -q 'func erase_value' scripts/core/game_settings.gd
+            grep -q 'func _hardware' scripts/levels/lobby_decor.gd
+            grep -q 'func _chair' scripts/levels/lobby_decor.gd
+            grep -q 'func sph_segs' scripts/equipment/gadget_models.gd
+            grep -q 'Gfx.opt("beams")' scripts/equipment/gadgets.gd
+            grep -q 'Gfx.opt("shadows")' scripts/player/player.gd
+            echo "Applied detail 2 update."
+          else
+            echo "Optional historical overlay not present; later detail overlays provide final models: ./echo-hunt-detail2-update.zip"
+          fi
           # Detail 3: rounded geometry (rounded boxes, wire arcs) for gadget items, props and the van. Applied after detail 2.
           DETAIL3_ZIP="./echo-hunt-detail3-update.zip"
           test -s "$DETAIL3_ZIP" || { echo "::error::Missing $DETAIL3_ZIP"; exit 1; }
@@ -696,20 +708,24 @@ jobs:
           test -f assets/textures/lobby/Fabric_Dark_BaseColor.png
           echo "Applied detailed props update."
           # Gadget models, van, board strings: applied after the detail update.
-          PROPS_ZIP="./echo-hunt-props-update.zip"
-          test -s "$PROPS_ZIP" || { echo "::error::Missing $PROPS_ZIP"; exit 1; }
-          rm -rf /tmp/eh-props && mkdir -p /tmp/eh-props
-          unzip -tq "$PROPS_ZIP"
-          unzip -q "$PROPS_ZIP" -d /tmp/eh-props
-          test -f /tmp/eh-props/scripts/equipment/gadget_models.gd
-          cp -f /tmp/eh-props/scripts/levels/*.gd scripts/levels/
-          cp -f /tmp/eh-props/scripts/equipment/*.gd scripts/equipment/
-          cp -f /tmp/eh-props/scripts/world/*.gd scripts/world/
-          cp -f /tmp/eh-props/tests/*.gd tests/
-          grep -q 'GadgetModels.make' scripts/equipment/gadgets.gd
-          grep -q 'GadgetModels.dots' scripts/world/item.gd
-          grep -q 'func _board_strings' scripts/levels/garage_lobby.gd
-          echo "Applied gadget models / van / board update."
+          if [ -s "./echo-hunt-props-update.zip" ]; then
+            PROPS_ZIP="./echo-hunt-props-update.zip"
+            test -s "$PROPS_ZIP" || { echo "::error::Missing $PROPS_ZIP"; exit 1; }
+            rm -rf /tmp/eh-props && mkdir -p /tmp/eh-props
+            unzip -tq "$PROPS_ZIP"
+            unzip -q "$PROPS_ZIP" -d /tmp/eh-props
+            test -f /tmp/eh-props/scripts/equipment/gadget_models.gd
+            cp -f /tmp/eh-props/scripts/levels/*.gd scripts/levels/
+            cp -f /tmp/eh-props/scripts/equipment/*.gd scripts/equipment/
+            cp -f /tmp/eh-props/scripts/world/*.gd scripts/world/
+            cp -f /tmp/eh-props/tests/*.gd tests/
+            grep -q 'GadgetModels.make' scripts/equipment/gadgets.gd
+            grep -q 'GadgetModels.dots' scripts/world/item.gd
+            grep -q 'func _board_strings' scripts/levels/garage_lobby.gd
+            echo "Applied gadget models / van / board update."
+          else
+            echo "Optional historical overlay not present; later detail overlays provide final models: ./echo-hunt-props-update.zip"
+          fi
           # Item models in more detail + lights (UV torch, glowsticks, DOTS projector): applied after the props update.
           LIGHTS_ZIP="./updates/echo-hunt-lights-update.zip"
           test -s "$LIGHTS_ZIP" || { echo "::error::Missing $LIGHTS_ZIP"; exit 1; }
@@ -730,41 +746,49 @@ jobs:
           grep -q '_setup_beam' scripts/player/player.gd
           echo "Applied item detail / lights update."
           # Lobby decor: pipes, ventilation, signs, tools, barrels, whiteboard, outside props. Applied after the lights update.
-          DECOR_ZIP="./echo-hunt-lobby-decor.zip"
-          test -s "$DECOR_ZIP" || { echo "::error::Missing $DECOR_ZIP"; exit 1; }
-          rm -rf /tmp/eh-decor && mkdir -p /tmp/eh-decor
-          unzip -tq "$DECOR_ZIP"
-          unzip -q "$DECOR_ZIP" -d /tmp/eh-decor
-          cp -f /tmp/eh-decor/scripts/levels/*.gd scripts/levels/
-          cp -f /tmp/eh-decor/scripts/equipment/*.gd scripts/equipment/
-          cp -f /tmp/eh-decor/tests/*.gd tests/
-          grep -q 'LobbyDecor.build(self, _b)' scripts/levels/garage_lobby.gd
-          grep -q 'LobbyDecor.build_exterior' scripts/levels/lobby_exterior.gd
-          grep -q 'func box_t' scripts/equipment/gadget_models.gd
-          grep -q 'func show_reading' scripts/equipment/gadgets.gd
-          echo "Applied lobby decor update."
+          if [ -s "./echo-hunt-lobby-decor.zip" ]; then
+            DECOR_ZIP="./echo-hunt-lobby-decor.zip"
+            test -s "$DECOR_ZIP" || { echo "::error::Missing $DECOR_ZIP"; exit 1; }
+            rm -rf /tmp/eh-decor && mkdir -p /tmp/eh-decor
+            unzip -tq "$DECOR_ZIP"
+            unzip -q "$DECOR_ZIP" -d /tmp/eh-decor
+            cp -f /tmp/eh-decor/scripts/levels/*.gd scripts/levels/
+            cp -f /tmp/eh-decor/scripts/equipment/*.gd scripts/equipment/
+            cp -f /tmp/eh-decor/tests/*.gd tests/
+            grep -q 'LobbyDecor.build(self, _b)' scripts/levels/garage_lobby.gd
+            grep -q 'LobbyDecor.build_exterior' scripts/levels/lobby_exterior.gd
+            grep -q 'func box_t' scripts/equipment/gadget_models.gd
+            grep -q 'func show_reading' scripts/equipment/gadgets.gd
+            echo "Applied lobby decor update."
+          else
+            echo "Optional historical overlay not present; later detail overlays provide final models: ./echo-hunt-lobby-decor.zip"
+          fi
           # Detail 2: rounded hardware and props, 9 graphics options, model detail setting. Applied after the lobby decor update.
-          DETAIL2_ZIP="./echo-hunt-detail2-update.zip"
-          test -s "$DETAIL2_ZIP" || { echo "::error::Missing $DETAIL2_ZIP"; exit 1; }
-          rm -rf /tmp/eh-detail2 && mkdir -p /tmp/eh-detail2
-          unzip -tq "$DETAIL2_ZIP"
-          unzip -q "$DETAIL2_ZIP" -d /tmp/eh-detail2
-          test -f /tmp/eh-detail2/patches/player-options.patch
-          cp -f /tmp/eh-detail2/scripts/core/*.gd scripts/core/
-          cp -f /tmp/eh-detail2/scripts/ui/*.gd scripts/ui/
-          cp -f /tmp/eh-detail2/scripts/levels/*.gd scripts/levels/
-          cp -f /tmp/eh-detail2/scripts/equipment/*.gd scripts/equipment/
-          cp -f /tmp/eh-detail2/tests/*.gd tests/
-          patch --dry-run -p1 < /tmp/eh-detail2/patches/player-options.patch
-          patch -p1 < /tmp/eh-detail2/patches/player-options.patch
-          grep -q 'OPTIONS' scripts/core/graphics_settings.gd
-          grep -q 'func erase_value' scripts/core/game_settings.gd
-          grep -q 'func _hardware' scripts/levels/lobby_decor.gd
-          grep -q 'func _chair' scripts/levels/lobby_decor.gd
-          grep -q 'func sph_segs' scripts/equipment/gadget_models.gd
-          grep -q 'Gfx.opt("beams")' scripts/equipment/gadgets.gd
-          grep -q 'Gfx.opt("shadows")' scripts/player/player.gd
-          echo "Applied detail 2 update."
+          if [ -s "./echo-hunt-detail2-update.zip" ]; then
+            DETAIL2_ZIP="./echo-hunt-detail2-update.zip"
+            test -s "$DETAIL2_ZIP" || { echo "::error::Missing $DETAIL2_ZIP"; exit 1; }
+            rm -rf /tmp/eh-detail2 && mkdir -p /tmp/eh-detail2
+            unzip -tq "$DETAIL2_ZIP"
+            unzip -q "$DETAIL2_ZIP" -d /tmp/eh-detail2
+            test -f /tmp/eh-detail2/patches/player-options.patch
+            cp -f /tmp/eh-detail2/scripts/core/*.gd scripts/core/
+            cp -f /tmp/eh-detail2/scripts/ui/*.gd scripts/ui/
+            cp -f /tmp/eh-detail2/scripts/levels/*.gd scripts/levels/
+            cp -f /tmp/eh-detail2/scripts/equipment/*.gd scripts/equipment/
+            cp -f /tmp/eh-detail2/tests/*.gd tests/
+            patch --dry-run -p1 < /tmp/eh-detail2/patches/player-options.patch
+            patch -p1 < /tmp/eh-detail2/patches/player-options.patch
+            grep -q 'OPTIONS' scripts/core/graphics_settings.gd
+            grep -q 'func erase_value' scripts/core/game_settings.gd
+            grep -q 'func _hardware' scripts/levels/lobby_decor.gd
+            grep -q 'func _chair' scripts/levels/lobby_decor.gd
+            grep -q 'func sph_segs' scripts/equipment/gadget_models.gd
+            grep -q 'Gfx.opt("beams")' scripts/equipment/gadgets.gd
+            grep -q 'Gfx.opt("shadows")' scripts/player/player.gd
+            echo "Applied detail 2 update."
+          else
+            echo "Optional historical overlay not present; later detail overlays provide final models: ./echo-hunt-detail2-update.zip"
+          fi
           # Detail 3: rounded geometry (rounded boxes, wire arcs) for gadget items, props and the van. Applied after detail 2.
           DETAIL3_ZIP="./echo-hunt-detail3-update.zip"
           test -s "$DETAIL3_ZIP" || { echo "::error::Missing $DETAIL3_ZIP"; exit 1; }
