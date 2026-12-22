@@ -382,6 +382,21 @@ jobs:
           PY
           grep -q 'owner_body.get_rid()' scripts/equipment/dots_projector.gd
           echo "DOTS projector now excludes its owning collision bodies from raycasts."
+          # The held crucifix has a separate gilded figure mesh; enable its second child in Gadgets.build().
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("scripts/equipment/gadgets.gd")
+          s = p.read_text()
+          old = '"crucifix": {"label": "Crucifix", "size": Vector3(0.1, 0.165, 0.022), "color": Color(0.45, 0.35, 0.2), "tool": true},'
+          new = '"crucifix": {"label": "Crucifix", "size": Vector3(0.1, 0.165, 0.022), "color": Color(0.45, 0.35, 0.2), "tool": true, "cross": true},'
+          if old in s:
+              s = s.replace(old, new, 1)
+          elif new not in s:
+              raise SystemExit("Crucifix definition not found; refusing to patch blindly")
+          p.write_text(s)
+          PY
+          grep -q '"cross": true' scripts/equipment/gadgets.gd
+          echo "Enabled the separate crucifix figure mesh."
           # Restore the latest multi-floor Abandoned House map after all other overlays.
           MAP_ZIP="./updates/echo-hunt-abandoned-house-map-only-2.zip"
           test -s "$MAP_ZIP" || { echo "::error::Missing $MAP_ZIP"; exit 1; }
@@ -469,12 +484,6 @@ jobs:
           $GODOT --headless --import 2>&1 | tee check.log
           $GODOT --headless --quit-after 120 2>&1 | tee -a check.log
           ! grep -E "SCRIPT ERROR|Parse Error" check.log
-      - name: Inspect crucifix test and model
-        run: |
-          echo "=== equip3_test.gd ==="
-          sed -n "1,260p" tests/equip3_test.gd
-          echo "=== crucifix references in active gadget scripts ==="
-          grep -R -n -i -C 5 "crucifix\|cross" scripts/equipment scripts/player | head -n 260 || true
       - name: Run all tests (sequential)
         run: |
           cat > tests/ceiling_pbr_test.gd <<'GDSCRIPT'
@@ -940,6 +949,21 @@ jobs:
           PY
           grep -q 'owner_body.get_rid()' scripts/equipment/dots_projector.gd
           echo "DOTS projector now excludes its owning collision bodies from raycasts."
+          # The held crucifix has a separate gilded figure mesh; enable its second child in Gadgets.build().
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("scripts/equipment/gadgets.gd")
+          s = p.read_text()
+          old = '"crucifix": {"label": "Crucifix", "size": Vector3(0.1, 0.165, 0.022), "color": Color(0.45, 0.35, 0.2), "tool": true},'
+          new = '"crucifix": {"label": "Crucifix", "size": Vector3(0.1, 0.165, 0.022), "color": Color(0.45, 0.35, 0.2), "tool": true, "cross": true},'
+          if old in s:
+              s = s.replace(old, new, 1)
+          elif new not in s:
+              raise SystemExit("Crucifix definition not found; refusing to patch blindly")
+          p.write_text(s)
+          PY
+          grep -q '"cross": true' scripts/equipment/gadgets.gd
+          echo "Enabled the separate crucifix figure mesh."
           # Restore the latest multi-floor Abandoned House map after all other overlays.
           MAP_ZIP="./updates/echo-hunt-abandoned-house-map-only-2.zip"
           test -s "$MAP_ZIP" || { echo "::error::Missing $MAP_ZIP"; exit 1; }
