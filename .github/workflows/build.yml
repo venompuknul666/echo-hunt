@@ -361,22 +361,24 @@ jobs:
           from pathlib import Path
           p = Path("scripts/equipment/dots_projector.gd")
           s = p.read_text()
-          needle = "func _ready() -> void:\\n"
-          block = """func _ready() -> void:
-          \tvar ancestor: Node = get_parent()
-          \twhile ancestor != null:
-          \t\tif ancestor is CollisionObject3D:
-          \t\t\tvar owner_body := ancestor as CollisionObject3D
-          \t\t\tvar owner_rid: RID = owner_body.get_rid()
-          \t\t\tif owner_rid.is_valid() and not exclude.has(owner_rid):
-          \t\t\t\texclude.append(owner_rid)
-          \t\tancestor = ancestor.get_parent()
-          """
           if "owner_body.get_rid()" not in s:
-              if needle not in s:
+              lines = s.splitlines()
+              idx = next((i for i, line in enumerate(lines) if line == "func _ready() -> void:"), -1)
+              if idx < 0:
                   raise SystemExit("DOTS projector _ready() entry point not found")
-              s = s.replace(needle, block, 1)
-          p.write_text(s)
+              t = chr(9)
+              lines[idx + 1:idx + 1] = [
+                  t + "var ancestor: Node = get_parent()",
+                  t + "while ancestor != null:",
+                  t + t + "if ancestor is CollisionObject3D:",
+                  t + t + t + "var owner_body := ancestor as CollisionObject3D",
+                  t + t + t + "var owner_rid: RID = owner_body.get_rid()",
+                  t + t + t + "if owner_rid.is_valid() and not exclude.has(owner_rid):",
+                  t + t + t + t + "exclude.append(owner_rid)",
+                  t + t + "ancestor = ancestor.get_parent()"
+              ]
+              s = chr(10).join(lines) + chr(10)
+              p.write_text(s)
           PY
           grep -q 'owner_body.get_rid()' scripts/equipment/dots_projector.gd
           echo "DOTS projector now excludes its owning collision bodies from raycasts."
@@ -917,22 +919,24 @@ jobs:
           from pathlib import Path
           p = Path("scripts/equipment/dots_projector.gd")
           s = p.read_text()
-          needle = "func _ready() -> void:\\n"
-          block = """func _ready() -> void:
-          \tvar ancestor: Node = get_parent()
-          \twhile ancestor != null:
-          \t\tif ancestor is CollisionObject3D:
-          \t\t\tvar owner_body := ancestor as CollisionObject3D
-          \t\t\tvar owner_rid: RID = owner_body.get_rid()
-          \t\t\tif owner_rid.is_valid() and not exclude.has(owner_rid):
-          \t\t\t\texclude.append(owner_rid)
-          \t\tancestor = ancestor.get_parent()
-          """
           if "owner_body.get_rid()" not in s:
-              if needle not in s:
+              lines = s.splitlines()
+              idx = next((i for i, line in enumerate(lines) if line == "func _ready() -> void:"), -1)
+              if idx < 0:
                   raise SystemExit("DOTS projector _ready() entry point not found")
-              s = s.replace(needle, block, 1)
-          p.write_text(s)
+              t = chr(9)
+              lines[idx + 1:idx + 1] = [
+                  t + "var ancestor: Node = get_parent()",
+                  t + "while ancestor != null:",
+                  t + t + "if ancestor is CollisionObject3D:",
+                  t + t + t + "var owner_body := ancestor as CollisionObject3D",
+                  t + t + t + "var owner_rid: RID = owner_body.get_rid()",
+                  t + t + t + "if owner_rid.is_valid() and not exclude.has(owner_rid):",
+                  t + t + t + t + "exclude.append(owner_rid)",
+                  t + t + "ancestor = ancestor.get_parent()"
+              ]
+              s = chr(10).join(lines) + chr(10)
+              p.write_text(s)
           PY
           grep -q 'owner_body.get_rid()' scripts/equipment/dots_projector.gd
           echo "DOTS projector now excludes its owning collision bodies from raycasts."
