@@ -443,6 +443,12 @@ jobs:
           $GODOT --headless --import 2>&1 | tee check.log
           $GODOT --headless --quit-after 120 2>&1 | tee -a check.log
           ! grep -E "SCRIPT ERROR|Parse Error" check.log
+      - name: Inspect active DOTS projector implementation
+        run: |
+          echo "=== DOTS-related GDScript files ==="
+          find scripts -type f -iname "*dots*.gd" -print -exec sed -n "1,320p" {} \\;
+          echo "=== DotsProjector references ==="
+          grep -R -n -E "class_name DotsProjector|DotsProjector|visible_instance_count|ray_count" scripts/equipment scripts/player || true
       - name: Run all tests (sequential)
         run: |
           cat > tests/ceiling_pbr_test.gd <<'GDSCRIPT'
