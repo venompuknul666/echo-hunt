@@ -353,10 +353,34 @@ jobs:
           grep -q 'func add_lathe' scripts/equipment/gadget_models.gd
           grep -q 'hero := false' scripts/equipment/gadgets.gd
           echo "Applied detail 5 update."
-          echo "=== DEBUG graphics_settings.gd ==="
-          sed -n '1,240p' scripts/core/graphics_settings.gd
-          echo "=== DEBUG garage_lobby brightness call ==="
-          sed -n '125,145p' scripts/levels/garage_lobby.gd
+          # Compatibility fallback for builds where the historical detail2 archive is unavailable.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("scripts/core/graphics_settings.gd")
+          s = p.read_text()
+          if "static func opt(" not in s:
+              s += '''
+          
+          static func opt(key: String) -> bool:
+          	return bool(GameSettings.get_value("graphics", key, true))
+          '''
+          if "static func apply_brightness(" not in s:
+              s += '''
+          
+          static func apply_brightness(tree: SceneTree) -> void:
+          	if tree == null or tree.current_scene == null:
+          		return
+          	var brightness := float(GameSettings.get_value("graphics", "brightness", 1.0))
+          	for node in tree.current_scene.find_children("*", "WorldEnvironment", true, false):
+          		var world_env := node as WorldEnvironment
+          		if world_env != null and world_env.environment != null:
+          			world_env.environment.adjustment_enabled = true
+          			world_env.environment.adjustment_brightness = brightness
+          '''
+          p.write_text(s)
+          PY
+          grep -q 'static func opt' scripts/core/graphics_settings.gd
+          grep -q 'static func apply_brightness' scripts/core/graphics_settings.gd
           mkdir -p tests
           cp /tmp/garage_shots.gd tests/garage_shots.gd
           echo "Restored screenshot script after project ZIP overlays."
@@ -831,10 +855,34 @@ jobs:
           grep -q 'func add_lathe' scripts/equipment/gadget_models.gd
           grep -q 'hero := false' scripts/equipment/gadgets.gd
           echo "Applied detail 5 update."
-          echo "=== DEBUG graphics_settings.gd ==="
-          sed -n '1,240p' scripts/core/graphics_settings.gd
-          echo "=== DEBUG garage_lobby brightness call ==="
-          sed -n '125,145p' scripts/levels/garage_lobby.gd
+          # Compatibility fallback for builds where the historical detail2 archive is unavailable.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("scripts/core/graphics_settings.gd")
+          s = p.read_text()
+          if "static func opt(" not in s:
+              s += '''
+          
+          static func opt(key: String) -> bool:
+          	return bool(GameSettings.get_value("graphics", key, true))
+          '''
+          if "static func apply_brightness(" not in s:
+              s += '''
+          
+          static func apply_brightness(tree: SceneTree) -> void:
+          	if tree == null or tree.current_scene == null:
+          		return
+          	var brightness := float(GameSettings.get_value("graphics", "brightness", 1.0))
+          	for node in tree.current_scene.find_children("*", "WorldEnvironment", true, false):
+          		var world_env := node as WorldEnvironment
+          		if world_env != null and world_env.environment != null:
+          			world_env.environment.adjustment_enabled = true
+          			world_env.environment.adjustment_brightness = brightness
+          '''
+          p.write_text(s)
+          PY
+          grep -q 'static func opt' scripts/core/graphics_settings.gd
+          grep -q 'static func apply_brightness' scripts/core/graphics_settings.gd
           test -d addons || mkdir -p addons
           NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
           wget -q "https://github.com/foxssake/netfox/releases/download/v1.49.12/netfox.noray.v1.49.12.zip" -O "$NORAY_ZIP"
