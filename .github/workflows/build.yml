@@ -361,8 +361,8 @@ jobs:
           if "static func opt(" not in s:
               s += '''
           
-          static func opt(key: String) -> bool:
-          	return bool(GameSettings.get_value("graphics", key, true))
+          static func opt(key: String) -> int:
+          	return clampi(int(GameSettings.get_value("graphics", key, get_level())), 0, 2)
           '''
           if "static func apply_brightness(" not in s:
               s += '''
@@ -863,8 +863,8 @@ jobs:
           if "static func opt(" not in s:
               s += '''
           
-          static func opt(key: String) -> bool:
-          	return bool(GameSettings.get_value("graphics", key, true))
+          static func opt(key: String) -> int:
+          	return clampi(int(GameSettings.get_value("graphics", key, get_level())), 0, 2)
           '''
           if "static func apply_brightness(" not in s:
               s += '''
