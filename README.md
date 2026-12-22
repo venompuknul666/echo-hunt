@@ -25,3 +25,5 @@ Open the [Actions page](../../actions) to inspect test results and download the 
 <!-- build-inputs-restored-from-archive-and-updates -->
 
 <!-- trigger-build-zip-copy-fix-2 -->
+
+<!-- trigger-build-direct-update-paths -->
