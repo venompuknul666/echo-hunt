@@ -469,6 +469,12 @@ jobs:
           $GODOT --headless --import 2>&1 | tee check.log
           $GODOT --headless --quit-after 120 2>&1 | tee -a check.log
           ! grep -E "SCRIPT ERROR|Parse Error" check.log
+      - name: Inspect crucifix test and model
+        run: |
+          echo "=== equip3_test.gd ==="
+          sed -n "1,260p" tests/equip3_test.gd
+          echo "=== crucifix references in active gadget scripts ==="
+          grep -R -n -i -C 5 "crucifix\|cross" scripts/equipment scripts/player | head -n 260 || true
       - name: Run all tests (sequential)
         run: |
           cat > tests/ceiling_pbr_test.gd <<'GDSCRIPT'
