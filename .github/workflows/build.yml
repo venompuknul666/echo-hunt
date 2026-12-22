@@ -353,6 +353,10 @@ jobs:
           grep -q 'func add_lathe' scripts/equipment/gadget_models.gd
           grep -q 'hero := false' scripts/equipment/gadgets.gd
           echo "Applied detail 5 update."
+          echo "=== DEBUG graphics_settings.gd ==="
+          sed -n '1,240p' scripts/core/graphics_settings.gd
+          echo "=== DEBUG garage_lobby brightness call ==="
+          sed -n '125,145p' scripts/levels/garage_lobby.gd
           mkdir -p tests
           cp /tmp/garage_shots.gd tests/garage_shots.gd
           echo "Restored screenshot script after project ZIP overlays."
@@ -827,6 +831,10 @@ jobs:
           grep -q 'func add_lathe' scripts/equipment/gadget_models.gd
           grep -q 'hero := false' scripts/equipment/gadgets.gd
           echo "Applied detail 5 update."
+          echo "=== DEBUG graphics_settings.gd ==="
+          sed -n '1,240p' scripts/core/graphics_settings.gd
+          echo "=== DEBUG garage_lobby brightness call ==="
+          sed -n '125,145p' scripts/levels/garage_lobby.gd
           test -d addons || mkdir -p addons
           NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
           wget -q "https://github.com/foxssake/netfox/releases/download/v1.49.12/netfox.noray.v1.49.12.zip" -O "$NORAY_ZIP"
