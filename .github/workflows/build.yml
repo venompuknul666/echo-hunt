@@ -356,6 +356,30 @@ jobs:
           grep -q 'func add_lathe' scripts/equipment/gadget_models.gd
           grep -q 'hero := false' scripts/equipment/gadgets.gd
           echo "Applied detail 5 update."
+          # DOTS projector rays must ignore the CollisionObject3D that owns the projector.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("scripts/equipment/dots_projector.gd")
+          s = p.read_text()
+          needle = "func _ready() -> void:\\n"
+          block = """func _ready() -> void:
+          \tvar ancestor: Node = get_parent()
+          \twhile ancestor != null:
+          \t\tif ancestor is CollisionObject3D:
+          \t\t\tvar owner_body := ancestor as CollisionObject3D
+          \t\t\tvar owner_rid: RID = owner_body.get_rid()
+          \t\t\tif owner_rid.is_valid() and not exclude.has(owner_rid):
+          \t\t\t\texclude.append(owner_rid)
+          \t\tancestor = ancestor.get_parent()
+          """
+          if "owner_body.get_rid()" not in s:
+              if needle not in s:
+                  raise SystemExit("DOTS projector _ready() entry point not found")
+              s = s.replace(needle, block, 1)
+          p.write_text(s)
+          PY
+          grep -q 'owner_body.get_rid()' scripts/equipment/dots_projector.gd
+          echo "DOTS projector now excludes its owning collision bodies from raycasts."
           # Restore the latest multi-floor Abandoned House map after all other overlays.
           MAP_ZIP="./updates/echo-hunt-abandoned-house-map-only-2.zip"
           test -s "$MAP_ZIP" || { echo "::error::Missing $MAP_ZIP"; exit 1; }
@@ -888,6 +912,30 @@ jobs:
           grep -q 'func add_lathe' scripts/equipment/gadget_models.gd
           grep -q 'hero := false' scripts/equipment/gadgets.gd
           echo "Applied detail 5 update."
+          # DOTS projector rays must ignore the CollisionObject3D that owns the projector.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("scripts/equipment/dots_projector.gd")
+          s = p.read_text()
+          needle = "func _ready() -> void:\\n"
+          block = """func _ready() -> void:
+          \tvar ancestor: Node = get_parent()
+          \twhile ancestor != null:
+          \t\tif ancestor is CollisionObject3D:
+          \t\t\tvar owner_body := ancestor as CollisionObject3D
+          \t\t\tvar owner_rid: RID = owner_body.get_rid()
+          \t\t\tif owner_rid.is_valid() and not exclude.has(owner_rid):
+          \t\t\t\texclude.append(owner_rid)
+          \t\tancestor = ancestor.get_parent()
+          """
+          if "owner_body.get_rid()" not in s:
+              if needle not in s:
+                  raise SystemExit("DOTS projector _ready() entry point not found")
+              s = s.replace(needle, block, 1)
+          p.write_text(s)
+          PY
+          grep -q 'owner_body.get_rid()' scripts/equipment/dots_projector.gd
+          echo "DOTS projector now excludes its owning collision bodies from raycasts."
           # Restore the latest multi-floor Abandoned House map after all other overlays.
           MAP_ZIP="./updates/echo-hunt-abandoned-house-map-only-2.zip"
           test -s "$MAP_ZIP" || { echo "::error::Missing $MAP_ZIP"; exit 1; }
