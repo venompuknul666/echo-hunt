@@ -10,6 +10,16 @@ func w(frames: int) -> void:
 	for i in frames:
 		await physics_frame
 
+func wait_for_scan(projector: DotsProjector, max_frames: int = 180) -> bool:
+	var started := projector._scanning
+	for i in max_frames:
+		await process_frame
+		if projector._scanning:
+			started = true
+		elif started:
+			return true
+	return false
+
 func items(main: Node) -> Array:
 	var result: Array = []
 	for child in main.get_children():
@@ -77,17 +87,8 @@ func _initialize() -> void:
 	player._head.rotation.x = 0.0
 	await w(3)
 	player.use_equipment()
-	await w(45)
-	print("DEBUG projector pos=", held.global_position, " player=", player.global_position, " enabled=", held.enabled, " scanning=", held._scanning, " cursor=", held._cursor, " pos_count=", held._pos.size(), " exclude_count=", held.exclude.size(), " origin=", held._origin)
-	var debug_space: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
-	for direction in [Vector3.DOWN, Vector3.UP, Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]:
-		var debug_query := PhysicsRayQueryParameters3D.new()
-		debug_query.from = held.global_position
-		debug_query.to = held.global_position + direction * held.max_range
-		debug_query.collision_mask = 1
-		debug_query.exclude = [player.get_rid()]
-		var debug_hit: Dictionary = debug_space.intersect_ray(debug_query)
-		print("DEBUG ray ", direction, " hit=", debug_hit.get("collider", null), " point=", debug_hit.get("position", Vector3.ZERO))
+	var held_scan_completed := await wait_for_scan(held)
+	chk("held projector scan completes", held_scan_completed)
 	chk("EQUIP switches the projector on", held.enabled and player.inventory[0].get("on", false))
 
 	var count := held._mmi.multimesh.visible_instance_count
@@ -141,7 +142,7 @@ func _initialize() -> void:
 	player.rotation.y = 0.0
 	await w(3)
 	player.drop()
-	await w(45)
+	await w(3)
 	var dropped_items := items(main).filter(func(i): return i.kind == "dots")
 	chk("dropping creates exactly one world projector", dropped_items.size() == 1 and player.inventory.is_empty())
 	if not dropped_items.is_empty():
@@ -149,6 +150,8 @@ func _initialize() -> void:
 		var dropped_projector := projector_on(dropped)
 		chk("dropped projector preserves its ON state", dropped.data.get("on", false) and dropped_projector != null and dropped_projector.enabled)
 		if dropped_projector != null:
+			var dropped_scan_completed := await wait_for_scan(dropped_projector)
+			chk("dropped projector scan completes", dropped_scan_completed)
 			chk("dropped projector continues generating points", dropped_projector._mmi.multimesh.visible_instance_count > 100)
 		player.global_position = Vector3(11.0, 0.05, 8.0)
 		player.velocity = Vector3.ZERO
