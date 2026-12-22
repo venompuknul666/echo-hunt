@@ -50,3 +50,5 @@ Open the [Actions page](../../actions) to inspect test results and download the 
 <!-- ci: validate DOTS self-collision fix -->
 
 <!-- ci: validate corrected DOTS raycast patch -->
+
+<!-- ci: run detailed DOTS raycast diagnostics -->
