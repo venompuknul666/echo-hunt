@@ -371,7 +371,7 @@ jobs:
           cp -f /tmp/eh-map/optional_ported_tests/tests/*.gd tests/
           cp -f /tmp/eh-map/tests/*.gd tests/
           grep -q 'var wall_t' scripts/levels/level_builder.gd
-          grep -q 'builder.wall_t' scripts/levels/abandoned_house.gd
+          grep -q 'b.wall_h = wall_h' scripts/levels/abandoned_house.gd
           grep -q 'func get_spawn_yaw(index' scripts/levels/abandoned_house.gd
           ! grep -q 'LevelBuilder.WALL_T' scripts/levels/abandoned_house.gd
           echo "Applied Abandoned House map revision 2 and its map-specific tests."
@@ -895,7 +895,7 @@ jobs:
           cp -f /tmp/eh-map/optional_ported_tests/tests/*.gd tests/
           cp -f /tmp/eh-map/tests/*.gd tests/
           grep -q 'var wall_t' scripts/levels/level_builder.gd
-          grep -q 'builder.wall_t' scripts/levels/abandoned_house.gd
+          grep -q 'b.wall_h = wall_h' scripts/levels/abandoned_house.gd
           grep -q 'func get_spawn_yaw(index' scripts/levels/abandoned_house.gd
           ! grep -q 'LevelBuilder.WALL_T' scripts/levels/abandoned_house.gd
           echo "Applied Abandoned House map revision 2 and its map-specific tests."
