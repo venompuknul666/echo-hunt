@@ -54,3 +54,5 @@ Open the [Actions page](../../actions) to inspect test results and download the 
 <!-- ci: run detailed DOTS raycast diagnostics -->
 
 <!-- ci: execute typed DOTS diagnostics -->
+
+<!-- ci: verify DOTS test synchronization fix -->
