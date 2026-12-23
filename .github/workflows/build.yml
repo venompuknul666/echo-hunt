@@ -13,6 +13,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          for REQUIRED_ZIP in echo-hunt-props-update.zip echo-hunt-lobby-decor.zip echo-hunt-detail2-update.zip echo-hunt-detail3-update.zip echo-hunt-detail4-update.zip echo-hunt-detail5-update.zip; do
+            test -s "./$REQUIRED_ZIP" || { echo "::error::Missing required garage overlay $REQUIRED_ZIP"; exit 1; }
+          done
           cp tests/garage_shots.gd /tmp/garage_shots.gd
           ZIP="./archive/legacy-overlays/echo-hunt-garage-lobby-fixed.zip"
           test -f "$ZIP" || { echo "::error::Missing $ZIP"; exit 1; }
@@ -211,6 +214,21 @@ jobs:
           grep -q 'Fabric_Dark' scripts/levels/garage_lobby.gd
           test -f assets/textures/lobby/Fabric_Dark_BaseColor.png
           echo "Applied detailed props update."
+          # Restore the complete garage/gadget chain: these archives were missing from the shortened workflow.
+          PROPS_ZIP="./echo-hunt-props-update.zip"
+          test -s "$PROPS_ZIP" || { echo "::error::Missing $PROPS_ZIP"; exit 1; }
+          rm -rf /tmp/eh-props && mkdir -p /tmp/eh-props
+          unzip -tq "$PROPS_ZIP"
+          unzip -q "$PROPS_ZIP" -d /tmp/eh-props
+          test -f /tmp/eh-props/scripts/equipment/gadget_models.gd
+          cp -f /tmp/eh-props/scripts/levels/*.gd scripts/levels/
+          cp -f /tmp/eh-props/scripts/equipment/*.gd scripts/equipment/
+          cp -f /tmp/eh-props/scripts/world/*.gd scripts/world/
+          cp -f /tmp/eh-props/tests/*.gd tests/
+          grep -q 'GadgetModels.make' scripts/equipment/gadgets.gd
+          grep -q 'GadgetModels.dots' scripts/world/item.gd
+          grep -q 'func _board_strings' scripts/levels/garage_lobby.gd
+          echo "Restored props / van / whiteboard update."
           # Item models and lights update (UV flashlight, equipment displays, DOTS projector).
           LIGHTS_ZIP="./updates/echo-hunt-lights-update (2).zip"
           test -s "$LIGHTS_ZIP" || { echo "::error::Missing $LIGHTS_ZIP"; exit 1; }
@@ -232,6 +250,125 @@ jobs:
           grep -q 'set_instance_color' scripts/equipment/dots_projector.gd
           grep -q '_setup_beam' scripts/player/player.gd
           echo "Applied item detail / lights update."
+          # Lobby decor: pipes, ventilation, signs, tools, barrels, whiteboard and outside props.
+          DECOR_ZIP="./echo-hunt-lobby-decor.zip"
+          test -s "$DECOR_ZIP" || { echo "::error::Missing $DECOR_ZIP"; exit 1; }
+          rm -rf /tmp/eh-decor && mkdir -p /tmp/eh-decor
+          unzip -tq "$DECOR_ZIP"
+          unzip -q "$DECOR_ZIP" -d /tmp/eh-decor
+          cp -f /tmp/eh-decor/scripts/levels/*.gd scripts/levels/
+          cp -f /tmp/eh-decor/scripts/equipment/*.gd scripts/equipment/
+          cp -f /tmp/eh-decor/tests/*.gd tests/
+          grep -q 'LobbyDecor.build(self, _b)' scripts/levels/garage_lobby.gd
+          grep -q 'LobbyDecor.build_exterior' scripts/levels/lobby_exterior.gd
+          grep -q 'func box_t' scripts/equipment/gadget_models.gd
+          echo "Restored full garage lobby decor."
+
+          # Detail 2: rounded hardware, updated graphics options and model-detail setting.
+          DETAIL2_ZIP="./echo-hunt-detail2-update.zip"
+          test -s "$DETAIL2_ZIP" || { echo "::error::Missing $DETAIL2_ZIP"; exit 1; }
+          rm -rf /tmp/eh-detail2 && mkdir -p /tmp/eh-detail2
+          unzip -tq "$DETAIL2_ZIP"
+          unzip -q "$DETAIL2_ZIP" -d /tmp/eh-detail2
+          test -f /tmp/eh-detail2/patches/player-options.patch
+          cp -f /tmp/eh-detail2/scripts/core/*.gd scripts/core/
+          cp -f /tmp/eh-detail2/scripts/ui/*.gd scripts/ui/
+          cp -f /tmp/eh-detail2/scripts/levels/*.gd scripts/levels/
+          cp -f /tmp/eh-detail2/scripts/equipment/*.gd scripts/equipment/
+          cp -f /tmp/eh-detail2/tests/*.gd tests/
+          patch --dry-run -p1 < /tmp/eh-detail2/patches/player-options.patch
+          patch -p1 < /tmp/eh-detail2/patches/player-options.patch
+          grep -q 'OPTIONS' scripts/core/graphics_settings.gd
+          grep -q 'func erase_value' scripts/core/game_settings.gd
+          grep -q 'func _hardware' scripts/levels/lobby_decor.gd
+          grep -q 'func sph_segs' scripts/equipment/gadget_models.gd
+          grep -q 'Gfx.opt("beams")' scripts/equipment/gadgets.gd
+          grep -q 'Gfx.opt("shadows")' scripts/player/player.gd
+          echo "Restored detail 2 update."
+
+          # Detail 3: rounded geometry for gadgets, props and the van.
+          DETAIL3_ZIP="./echo-hunt-detail3-update.zip"
+          test -s "$DETAIL3_ZIP" || { echo "::error::Missing $DETAIL3_ZIP"; exit 1; }
+          rm -rf /tmp/eh-detail3 && mkdir -p /tmp/eh-detail3
+          unzip -tq "$DETAIL3_ZIP"
+          unzip -q "$DETAIL3_ZIP" -d /tmp/eh-detail3
+          cp -f /tmp/eh-detail3/scripts/levels/*.gd scripts/levels/
+          cp -f /tmp/eh-detail3/scripts/equipment/*.gd scripts/equipment/
+          cp -f /tmp/eh-detail3/tests/*.gd tests/
+          grep -q 'func add_rbox' scripts/equipment/gadget_models.gd
+          grep -q 'func add_arc' scripts/equipment/gadget_models.gd
+          grep -q 'func arc' scripts/levels/lobby_decor.gd
+          grep -q 'func _hardware' scripts/levels/lobby_decor.gd
+          echo "Restored detail 3 update."
+
+          # Detail 4: reference-based models for the EMF reader, thermometer, smudge, crucifix and camcorder.
+          DETAIL4_ZIP="./echo-hunt-detail4-update.zip"
+          test -s "$DETAIL4_ZIP" || { echo "::error::Missing $DETAIL4_ZIP"; exit 1; }
+          rm -rf /tmp/eh-detail4 && mkdir -p /tmp/eh-detail4
+          unzip -tq "$DETAIL4_ZIP"
+          unzip -q "$DETAIL4_ZIP" -d /tmp/eh-detail4
+          cp -f /tmp/eh-detail4/scripts/equipment/*.gd scripts/equipment/
+          cp -f /tmp/eh-detail4/tests/*.gd tests/
+          grep -q 'func add_prism' scripts/equipment/gadget_models.gd
+          grep -q 'label_pos' scripts/equipment/gadgets.gd
+          echo "Restored detail 4 update."
+
+          # Detail 5: higher-poly held gadget models.
+          DETAIL5_ZIP="./echo-hunt-detail5-update.zip"
+          test -s "$DETAIL5_ZIP" || { echo "::error::Missing $DETAIL5_ZIP"; exit 1; }
+          rm -rf /tmp/eh-detail5 && mkdir -p /tmp/eh-detail5
+          unzip -tq "$DETAIL5_ZIP"
+          unzip -q "$DETAIL5_ZIP" -d /tmp/eh-detail5
+          cp -f /tmp/eh-detail5/scripts/equipment/*.gd scripts/equipment/
+          cp -f /tmp/eh-detail5/tests/*.gd tests/
+          sed -i 's/var g := Gadgets.build(inventory\[selected\].kind, inventory\[selected\].get("on", false))$/var g := Gadgets.build(inventory[selected].kind, inventory[selected].get("on", false), true)/' scripts/player/player.gd
+          grep -q 'Gadgets.build(inventory\[selected\].kind, inventory\[selected\].get("on", false), true)' scripts/player/player.gd
+          grep -q 'func add_lathe' scripts/equipment/gadget_models.gd
+          grep -q 'hero := false' scripts/equipment/gadgets.gd
+          echo "Restored detail 5 update."
+
+          # Keep DOTS raycasts from colliding with the player/equipment body that owns the projector.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("scripts/equipment/dots_projector.gd")
+          s = p.read_text()
+          if "owner_body.get_rid()" not in s:
+              lines = s.splitlines()
+              idx = next((i for i, line in enumerate(lines) if line == "func _ready() -> void:"), -1)
+              if idx < 0:
+                  raise SystemExit("DOTS projector _ready() entry point not found")
+              t = chr(9)
+              lines[idx + 1:idx + 1] = [
+                  t + "var ancestor: Node = get_parent()",
+                  t + "while ancestor != null:",
+                  t + t + "if ancestor is CollisionObject3D:",
+                  t + t + t + "var owner_body := ancestor as CollisionObject3D",
+                  t + t + t + "var owner_rid: RID = owner_body.get_rid()",
+                  t + t + t + "if owner_rid.is_valid() and not exclude.has(owner_rid):",
+                  t + t + t + t + "exclude.append(owner_rid)",
+                  t + t + "ancestor = ancestor.get_parent()"
+              ]
+              s = chr(10).join(lines) + chr(10)
+              p.write_text(s)
+          PY
+          grep -q 'owner_body.get_rid()' scripts/equipment/dots_projector.gd
+          echo "Verified DOTS owner-body raycast exclusion."
+
+          # Keep the gilded figure mesh enabled on the held crucifix.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("scripts/equipment/gadgets.gd")
+          s = p.read_text()
+          old = '"crucifix": {"label": "Crucifix", "size": Vector3(0.1, 0.165, 0.022), "color": Color(0.45, 0.35, 0.2), "tool": true},'
+          new = '"crucifix": {"label": "Crucifix", "size": Vector3(0.1, 0.165, 0.022), "color": Color(0.45, 0.35, 0.2), "tool": true, "cross": true},'
+          if old in s:
+              s = s.replace(old, new, 1)
+          elif new not in s:
+              raise SystemExit("Crucifix definition not found; refusing to patch blindly")
+          p.write_text(s)
+          PY
+          grep -q '"cross": true' scripts/equipment/gadgets.gd
+          echo "Verified held crucifix figure mesh."
           mkdir -p tests
           cp /tmp/garage_shots.gd tests/garage_shots.gd
           echo "Restored screenshot script after project ZIP overlays."
@@ -463,6 +600,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          for REQUIRED_ZIP in echo-hunt-props-update.zip echo-hunt-lobby-decor.zip echo-hunt-detail2-update.zip echo-hunt-detail3-update.zip echo-hunt-detail4-update.zip echo-hunt-detail5-update.zip; do
+            test -s "./$REQUIRED_ZIP" || { echo "::error::Missing required garage overlay $REQUIRED_ZIP"; exit 1; }
+          done
           ZIP="./archive/legacy-overlays/echo-hunt-garage-lobby-fixed.zip"
           test -f "$ZIP" || { echo "::error::Missing $ZIP"; exit 1; }
           mkdir -p /tmp/eh-project
@@ -660,6 +800,21 @@ jobs:
           grep -q 'Fabric_Dark' scripts/levels/garage_lobby.gd
           test -f assets/textures/lobby/Fabric_Dark_BaseColor.png
           echo "Applied detailed props update."
+          # Restore the complete garage/gadget chain: these archives were missing from the shortened workflow.
+          PROPS_ZIP="./echo-hunt-props-update.zip"
+          test -s "$PROPS_ZIP" || { echo "::error::Missing $PROPS_ZIP"; exit 1; }
+          rm -rf /tmp/eh-props && mkdir -p /tmp/eh-props
+          unzip -tq "$PROPS_ZIP"
+          unzip -q "$PROPS_ZIP" -d /tmp/eh-props
+          test -f /tmp/eh-props/scripts/equipment/gadget_models.gd
+          cp -f /tmp/eh-props/scripts/levels/*.gd scripts/levels/
+          cp -f /tmp/eh-props/scripts/equipment/*.gd scripts/equipment/
+          cp -f /tmp/eh-props/scripts/world/*.gd scripts/world/
+          cp -f /tmp/eh-props/tests/*.gd tests/
+          grep -q 'GadgetModels.make' scripts/equipment/gadgets.gd
+          grep -q 'GadgetModels.dots' scripts/world/item.gd
+          grep -q 'func _board_strings' scripts/levels/garage_lobby.gd
+          echo "Restored props / van / whiteboard update."
           # Item models and lights update (UV flashlight, equipment displays, DOTS projector).
           LIGHTS_ZIP="./updates/echo-hunt-lights-update (2).zip"
           test -s "$LIGHTS_ZIP" || { echo "::error::Missing $LIGHTS_ZIP"; exit 1; }
@@ -681,6 +836,125 @@ jobs:
           grep -q 'set_instance_color' scripts/equipment/dots_projector.gd
           grep -q '_setup_beam' scripts/player/player.gd
           echo "Applied item detail / lights update."
+          # Lobby decor: pipes, ventilation, signs, tools, barrels, whiteboard and outside props.
+          DECOR_ZIP="./echo-hunt-lobby-decor.zip"
+          test -s "$DECOR_ZIP" || { echo "::error::Missing $DECOR_ZIP"; exit 1; }
+          rm -rf /tmp/eh-decor && mkdir -p /tmp/eh-decor
+          unzip -tq "$DECOR_ZIP"
+          unzip -q "$DECOR_ZIP" -d /tmp/eh-decor
+          cp -f /tmp/eh-decor/scripts/levels/*.gd scripts/levels/
+          cp -f /tmp/eh-decor/scripts/equipment/*.gd scripts/equipment/
+          cp -f /tmp/eh-decor/tests/*.gd tests/
+          grep -q 'LobbyDecor.build(self, _b)' scripts/levels/garage_lobby.gd
+          grep -q 'LobbyDecor.build_exterior' scripts/levels/lobby_exterior.gd
+          grep -q 'func box_t' scripts/equipment/gadget_models.gd
+          echo "Restored full garage lobby decor."
+
+          # Detail 2: rounded hardware, updated graphics options and model-detail setting.
+          DETAIL2_ZIP="./echo-hunt-detail2-update.zip"
+          test -s "$DETAIL2_ZIP" || { echo "::error::Missing $DETAIL2_ZIP"; exit 1; }
+          rm -rf /tmp/eh-detail2 && mkdir -p /tmp/eh-detail2
+          unzip -tq "$DETAIL2_ZIP"
+          unzip -q "$DETAIL2_ZIP" -d /tmp/eh-detail2
+          test -f /tmp/eh-detail2/patches/player-options.patch
+          cp -f /tmp/eh-detail2/scripts/core/*.gd scripts/core/
+          cp -f /tmp/eh-detail2/scripts/ui/*.gd scripts/ui/
+          cp -f /tmp/eh-detail2/scripts/levels/*.gd scripts/levels/
+          cp -f /tmp/eh-detail2/scripts/equipment/*.gd scripts/equipment/
+          cp -f /tmp/eh-detail2/tests/*.gd tests/
+          patch --dry-run -p1 < /tmp/eh-detail2/patches/player-options.patch
+          patch -p1 < /tmp/eh-detail2/patches/player-options.patch
+          grep -q 'OPTIONS' scripts/core/graphics_settings.gd
+          grep -q 'func erase_value' scripts/core/game_settings.gd
+          grep -q 'func _hardware' scripts/levels/lobby_decor.gd
+          grep -q 'func sph_segs' scripts/equipment/gadget_models.gd
+          grep -q 'Gfx.opt("beams")' scripts/equipment/gadgets.gd
+          grep -q 'Gfx.opt("shadows")' scripts/player/player.gd
+          echo "Restored detail 2 update."
+
+          # Detail 3: rounded geometry for gadgets, props and the van.
+          DETAIL3_ZIP="./echo-hunt-detail3-update.zip"
+          test -s "$DETAIL3_ZIP" || { echo "::error::Missing $DETAIL3_ZIP"; exit 1; }
+          rm -rf /tmp/eh-detail3 && mkdir -p /tmp/eh-detail3
+          unzip -tq "$DETAIL3_ZIP"
+          unzip -q "$DETAIL3_ZIP" -d /tmp/eh-detail3
+          cp -f /tmp/eh-detail3/scripts/levels/*.gd scripts/levels/
+          cp -f /tmp/eh-detail3/scripts/equipment/*.gd scripts/equipment/
+          cp -f /tmp/eh-detail3/tests/*.gd tests/
+          grep -q 'func add_rbox' scripts/equipment/gadget_models.gd
+          grep -q 'func add_arc' scripts/equipment/gadget_models.gd
+          grep -q 'func arc' scripts/levels/lobby_decor.gd
+          grep -q 'func _hardware' scripts/levels/lobby_decor.gd
+          echo "Restored detail 3 update."
+
+          # Detail 4: reference-based models for the EMF reader, thermometer, smudge, crucifix and camcorder.
+          DETAIL4_ZIP="./echo-hunt-detail4-update.zip"
+          test -s "$DETAIL4_ZIP" || { echo "::error::Missing $DETAIL4_ZIP"; exit 1; }
+          rm -rf /tmp/eh-detail4 && mkdir -p /tmp/eh-detail4
+          unzip -tq "$DETAIL4_ZIP"
+          unzip -q "$DETAIL4_ZIP" -d /tmp/eh-detail4
+          cp -f /tmp/eh-detail4/scripts/equipment/*.gd scripts/equipment/
+          cp -f /tmp/eh-detail4/tests/*.gd tests/
+          grep -q 'func add_prism' scripts/equipment/gadget_models.gd
+          grep -q 'label_pos' scripts/equipment/gadgets.gd
+          echo "Restored detail 4 update."
+
+          # Detail 5: higher-poly held gadget models.
+          DETAIL5_ZIP="./echo-hunt-detail5-update.zip"
+          test -s "$DETAIL5_ZIP" || { echo "::error::Missing $DETAIL5_ZIP"; exit 1; }
+          rm -rf /tmp/eh-detail5 && mkdir -p /tmp/eh-detail5
+          unzip -tq "$DETAIL5_ZIP"
+          unzip -q "$DETAIL5_ZIP" -d /tmp/eh-detail5
+          cp -f /tmp/eh-detail5/scripts/equipment/*.gd scripts/equipment/
+          cp -f /tmp/eh-detail5/tests/*.gd tests/
+          sed -i 's/var g := Gadgets.build(inventory\[selected\].kind, inventory\[selected\].get("on", false))$/var g := Gadgets.build(inventory[selected].kind, inventory[selected].get("on", false), true)/' scripts/player/player.gd
+          grep -q 'Gadgets.build(inventory\[selected\].kind, inventory\[selected\].get("on", false), true)' scripts/player/player.gd
+          grep -q 'func add_lathe' scripts/equipment/gadget_models.gd
+          grep -q 'hero := false' scripts/equipment/gadgets.gd
+          echo "Restored detail 5 update."
+
+          # Keep DOTS raycasts from colliding with the player/equipment body that owns the projector.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("scripts/equipment/dots_projector.gd")
+          s = p.read_text()
+          if "owner_body.get_rid()" not in s:
+              lines = s.splitlines()
+              idx = next((i for i, line in enumerate(lines) if line == "func _ready() -> void:"), -1)
+              if idx < 0:
+                  raise SystemExit("DOTS projector _ready() entry point not found")
+              t = chr(9)
+              lines[idx + 1:idx + 1] = [
+                  t + "var ancestor: Node = get_parent()",
+                  t + "while ancestor != null:",
+                  t + t + "if ancestor is CollisionObject3D:",
+                  t + t + t + "var owner_body := ancestor as CollisionObject3D",
+                  t + t + t + "var owner_rid: RID = owner_body.get_rid()",
+                  t + t + t + "if owner_rid.is_valid() and not exclude.has(owner_rid):",
+                  t + t + t + t + "exclude.append(owner_rid)",
+                  t + t + "ancestor = ancestor.get_parent()"
+              ]
+              s = chr(10).join(lines) + chr(10)
+              p.write_text(s)
+          PY
+          grep -q 'owner_body.get_rid()' scripts/equipment/dots_projector.gd
+          echo "Verified DOTS owner-body raycast exclusion."
+
+          # Keep the gilded figure mesh enabled on the held crucifix.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("scripts/equipment/gadgets.gd")
+          s = p.read_text()
+          old = '"crucifix": {"label": "Crucifix", "size": Vector3(0.1, 0.165, 0.022), "color": Color(0.45, 0.35, 0.2), "tool": true},'
+          new = '"crucifix": {"label": "Crucifix", "size": Vector3(0.1, 0.165, 0.022), "color": Color(0.45, 0.35, 0.2), "tool": true, "cross": true},'
+          if old in s:
+              s = s.replace(old, new, 1)
+          elif new not in s:
+              raise SystemExit("Crucifix definition not found; refusing to patch blindly")
+          p.write_text(s)
+          PY
+          grep -q '"cross": true' scripts/equipment/gadgets.gd
+          echo "Verified held crucifix figure mesh."
           test -d addons || mkdir -p addons
           NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
           wget -q "https://github.com/foxssake/netfox/releases/download/v1.49.12/netfox.noray.v1.49.12.zip" -O "$NORAY_ZIP"
