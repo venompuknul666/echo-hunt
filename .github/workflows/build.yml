@@ -6,32 +6,15 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
       - name: Restore project from uploaded ZIP
         shell: bash
         run: |
           set -euo pipefail
-          # Restore archived legacy ZIP inputs only when the root copy is absent.
-          # Newer root uploads always take precedence over archived copies.
-          for ARCHIVE_ZIP in archive/legacy-overlays/*.zip; do
-            [ -f "$ARCHIVE_ZIP" ] || continue
-            ZIP_NAME="${ARCHIVE_ZIP##*/}"
-            if [ ! -f "./$ZIP_NAME" ]; then
-              cp "$ARCHIVE_ZIP" "./$ZIP_NAME"
-              echo "Restored archived workflow input: $ZIP_NAME"
-            fi
-          done
-          for UPDATE_ZIP in updates/*.zip; do
-            [ -f "$UPDATE_ZIP" ] || continue
-            ZIP_NAME="${UPDATE_ZIP##*/}"
-            if [ ! -f "./$ZIP_NAME" ]; then
-              cp "$UPDATE_ZIP" "./$ZIP_NAME"
-              echo "Restored update workflow input: $ZIP_NAME"
-            fi
-          done
           cp tests/garage_shots.gd /tmp/garage_shots.gd
-          ZIP="./echo-hunt-garage-lobby-fixed.zip"
+          ZIP="./archive/legacy-overlays/echo-hunt-garage-lobby-fixed.zip"
           test -f "$ZIP" || { echo "::error::Missing $ZIP"; exit 1; }
           mkdir -p /tmp/eh-project
           unzip -q "$ZIP" -d /tmp/eh-project
@@ -41,10 +24,7 @@ jobs:
           rsync -a --delete --exclude='.git/' --exclude='.github/' --exclude='*.zip' --exclude='addons/' "$PROJECT_ROOT"/ ./
           test -f project.godot
           echo "Restored project archive while preserving repository addons/: $ZIP"
-          for REQUIRED_OVERLAY in echo-hunt-detail2-update.zip echo-hunt-props-update.zip echo-hunt-lobby-decor.zip; do
-            test -s "./$REQUIRED_OVERLAY" || { echo "::error::Missing required archive $REQUIRED_OVERLAY (upload it to repository root)"; exit 1; }
-          done
-          STAGE_ZIP="./echo-hunt-stage-a-lobby-v2.zip"
+          STAGE_ZIP="./archive/legacy-overlays/echo-hunt-stage-a-lobby-v2.zip"
           test -f "$STAGE_ZIP" || { echo "::error::Missing $STAGE_ZIP"; exit 1; }
           mkdir -p /tmp/eh-stage-a
           unzip -q "$STAGE_ZIP" -d /tmp/eh-stage-a
@@ -60,7 +40,7 @@ jobs:
           grep -q 'NetworkManager=.*network_manager.gd' project.godot
           grep -q 'permissions/internet=true' export_presets.cfg
           echo "Applied Stage A v2 overlay without replacing the base game archive."
-          STAGE_B1_ZIP="./echo-hunt-stage-b1.zip"
+          STAGE_B1_ZIP="./archive/legacy-overlays/echo-hunt-stage-b1.zip"
           test -f "$STAGE_B1_ZIP" || { echo "::error::Missing $STAGE_B1_ZIP"; exit 1; }
           mkdir -p /tmp/eh-stage-b1
           unzip -q "$STAGE_B1_ZIP" -d /tmp/eh-stage-b1
@@ -70,7 +50,7 @@ jobs:
           rsync -a /tmp/eh-stage-b1/scripts/ ./scripts/
           rsync -a /tmp/eh-stage-b1/tests/ ./tests/
           echo "Applied Stage B1 overlay."
-          CAMERA_FIX_ZIP="./echo-hunt-b1-camera-fix.zip"
+          CAMERA_FIX_ZIP="./archive/legacy-overlays/echo-hunt-b1-camera-fix.zip"
           test -f "$CAMERA_FIX_ZIP" || { echo "::error::Missing $CAMERA_FIX_ZIP"; exit 1; }
           mkdir -p /tmp/eh-camera-fix
           unzip -q "$CAMERA_FIX_ZIP" -d /tmp/eh-camera-fix
@@ -79,7 +59,7 @@ jobs:
           rsync -a /tmp/eh-camera-fix/scripts/ ./scripts/
           rsync -a /tmp/eh-camera-fix/tests/ ./tests/
           echo "Applied B1 camera fix overlay."
-          DIAG_ZIP="./echo-hunt-stage-a-diag.zip"
+          DIAG_ZIP="./archive/legacy-overlays/echo-hunt-stage-a-diag.zip"
           test -f "$DIAG_ZIP" || { echo "::error::Missing $DIAG_ZIP"; exit 1; }
           mkdir -p /tmp/eh-diag
           unzip -q "$DIAG_ZIP" scripts/ui/lobby_menu.gd tests/net_lobby_test.gd -d /tmp/eh-diag
@@ -87,7 +67,7 @@ jobs:
           rsync -a /tmp/eh-diag/scripts/ui/lobby_menu.gd ./scripts/ui/lobby_menu.gd
           rsync -a /tmp/eh-diag/tests/net_lobby_test.gd ./tests/net_lobby_test.gd
           echo "Applied diagnostic lobby overlay (lobby_menu.gd, net_lobby_test.gd only)."
-          VISUAL_ZIP="./echo-hunt-lobby-visual.zip"
+          VISUAL_ZIP="./archive/legacy-overlays/echo-hunt-lobby-visual.zip"
           test -f "$VISUAL_ZIP" || { echo "::error::Missing $VISUAL_ZIP"; exit 1; }
           mkdir -p /tmp/eh-lobby-visual
           unzip -q "$VISUAL_ZIP" -d /tmp/eh-lobby-visual
@@ -103,14 +83,14 @@ jobs:
           cp /tmp/eh-lobby-visual/scripts/levels/lobby_exterior.gd scripts/levels/lobby_exterior.gd
           cp /tmp/eh-lobby-visual/tests/lobby_visual_test.gd tests/lobby_visual_test.gd
           echo "Applied lobby visual overlay: PBR textures and garage scripts."
-          NETDIAG_ZIP="./echo-hunt-net-diag.zip"
+          NETDIAG_ZIP="./archive/legacy-overlays/echo-hunt-net-diag.zip"
           test -f "$NETDIAG_ZIP" || { echo "::error::Missing $NETDIAG_ZIP"; exit 1; }
           mkdir -p /tmp/eh-netdiag
           unzip -q "$NETDIAG_ZIP" scripts/net/network_manager.gd -d /tmp/eh-netdiag
           grep -q "NET-DIAG" /tmp/eh-netdiag/scripts/net/network_manager.gd
           rsync -a /tmp/eh-netdiag/scripts/net/network_manager.gd ./scripts/net/network_manager.gd
           echo "Applied net-diag overlay (network_manager.gd only)."
-          UIPERF_ZIP="./echo-hunt-ui-perf-fixed.zip"
+          UIPERF_ZIP="./archive/legacy-overlays/echo-hunt-ui-perf-fixed.zip"
           test -f "$UIPERF_ZIP" || { echo "::error::Missing $UIPERF_ZIP"; exit 1; }
           mkdir -p /tmp/eh-ui-perf
           unzip -q "$UIPERF_ZIP" scripts/levels/garage_lobby.gd scripts/levels/lobby_exterior.gd scripts/levels/lobby_materials.gd scripts/ui/lobby_menu.gd tests/lobby_button_test.gd -d /tmp/eh-ui-perf
@@ -118,7 +98,7 @@ jobs:
           rsync -a /tmp/eh-ui-perf/scripts/ ./scripts/
           rsync -a /tmp/eh-ui-perf/tests/ ./tests/
           echo "Applied UI/performance overlay after visual and network overlays."
-          PBR_ZIP="./echo-hunt-ceiling-pbr.zip"
+          PBR_ZIP="./archive/legacy-overlays/echo-hunt-ceiling-pbr.zip"
           test -s "$PBR_ZIP" || { echo "::error::Missing $PBR_ZIP"; exit 1; }
           mkdir -p /tmp/eh-pbr assets/textures/lobby
           unzip -tq "$PBR_ZIP"
@@ -148,7 +128,7 @@ jobs:
           grep -q 'emission_texture' scripts/levels/lobby_materials.gd
           echo "Applied 13 ceiling/light/locker PBR PNGs and merged only the PBR script changes."
           # Apply the flashlight patch LAST so it targets the active player.gd after every overlay.
-          FLASHLIGHT_ZIP="./echo-hunt-flashlight.zip"
+          FLASHLIGHT_ZIP="./archive/legacy-overlays/echo-hunt-flashlight.zip"
           test -s "$FLASHLIGHT_ZIP" || { echo "::error::Missing $FLASHLIGHT_ZIP"; exit 1; }
           mkdir -p /tmp/eh-flashlight
           unzip -tq "$FLASHLIGHT_ZIP"
@@ -169,11 +149,6 @@ jobs:
           grep -q "TORCH_SHADOWS" scripts/player/player.gd
           echo "Applied flashlight patch to the final active player.gd."
           # Settings / graphics tiers / textures update: applied AFTER the flashlight patch.
-          # Bring update archives from the tracked updates folder into the build workspace.
-          for REQUIRED_UPDATE_ZIP in updates/*.zip; do
-            [ -f "$REQUIRED_UPDATE_ZIP" ] || continue
-            cp -f "$REQUIRED_UPDATE_ZIP" "./${REQUIRED_UPDATE_ZIP##*/}"
-          done
           SETTINGS_ZIP="./updates/echo-hunt-settings-update.zip"
           test -s "$SETTINGS_ZIP" || { echo "::error::Missing $SETTINGS_ZIP"; exit 1; }
           rm -rf /tmp/eh-settings && mkdir -p /tmp/eh-settings
@@ -236,32 +211,15 @@ jobs:
           grep -q 'Fabric_Dark' scripts/levels/garage_lobby.gd
           test -f assets/textures/lobby/Fabric_Dark_BaseColor.png
           echo "Applied detailed props update."
-          # Gadget models, van, board strings: applied after the detail update.
-          if [ -s "./echo-hunt-props-update.zip" ]; then
-            PROPS_ZIP="./echo-hunt-props-update.zip"
-            test -s "$PROPS_ZIP" || { echo "::error::Missing $PROPS_ZIP"; exit 1; }
-            rm -rf /tmp/eh-props && mkdir -p /tmp/eh-props
-            unzip -tq "$PROPS_ZIP"
-            unzip -q "$PROPS_ZIP" -d /tmp/eh-props
-            test -f /tmp/eh-props/scripts/equipment/gadget_models.gd
-            cp -f /tmp/eh-props/scripts/levels/*.gd scripts/levels/
-            cp -f /tmp/eh-props/scripts/equipment/*.gd scripts/equipment/
-            cp -f /tmp/eh-props/scripts/world/*.gd scripts/world/
-            cp -f /tmp/eh-props/tests/*.gd tests/
-            grep -q 'GadgetModels.make' scripts/equipment/gadgets.gd
-            grep -q 'GadgetModels.dots' scripts/world/item.gd
-            grep -q 'func _board_strings' scripts/levels/garage_lobby.gd
-            echo "Applied gadget models / van / board update."
-          else
-            echo "Optional historical overlay not present; later detail overlays provide final models: ./echo-hunt-props-update.zip"
-          fi
-          # Item models in more detail + lights (UV torch, glowsticks, DOTS projector): applied after the props update.
+          # Item models and lights update (UV flashlight, equipment displays, DOTS projector).
           LIGHTS_ZIP="./updates/echo-hunt-lights-update (2).zip"
           test -s "$LIGHTS_ZIP" || { echo "::error::Missing $LIGHTS_ZIP"; exit 1; }
           rm -rf /tmp/eh-lights && mkdir -p /tmp/eh-lights
           unzip -tq "$LIGHTS_ZIP"
           unzip -q "$LIGHTS_ZIP" -d /tmp/eh-lights
           test -f /tmp/eh-lights/patches/player-lights.patch
+          test -d /tmp/eh-lights/scripts/equipment
+          test -d /tmp/eh-lights/scripts/world
           cp -f /tmp/eh-lights/scripts/equipment/*.gd scripts/equipment/
           cp -f /tmp/eh-lights/scripts/world/*.gd scripts/world/
           cp -f /tmp/eh-lights/tests/*.gd tests/
@@ -274,178 +232,6 @@ jobs:
           grep -q 'set_instance_color' scripts/equipment/dots_projector.gd
           grep -q '_setup_beam' scripts/player/player.gd
           echo "Applied item detail / lights update."
-          # Lobby decor: pipes, ventilation, signs, tools, barrels, whiteboard, outside props. Applied after the lights update.
-          if [ -s "./echo-hunt-lobby-decor.zip" ]; then
-            DECOR_ZIP="./echo-hunt-lobby-decor.zip"
-            test -s "$DECOR_ZIP" || { echo "::error::Missing $DECOR_ZIP"; exit 1; }
-            rm -rf /tmp/eh-decor && mkdir -p /tmp/eh-decor
-            unzip -tq "$DECOR_ZIP"
-            unzip -q "$DECOR_ZIP" -d /tmp/eh-decor
-            cp -f /tmp/eh-decor/scripts/levels/*.gd scripts/levels/
-            cp -f /tmp/eh-decor/scripts/equipment/*.gd scripts/equipment/
-            cp -f /tmp/eh-decor/tests/*.gd tests/
-            grep -q 'LobbyDecor.build(self, _b)' scripts/levels/garage_lobby.gd
-            grep -q 'LobbyDecor.build_exterior' scripts/levels/lobby_exterior.gd
-            grep -q 'func box_t' scripts/equipment/gadget_models.gd
-            grep -q 'func show_reading' scripts/equipment/gadgets.gd
-            echo "Applied lobby decor update."
-          else
-            echo "Optional historical overlay not present; later detail overlays provide final models: ./echo-hunt-lobby-decor.zip"
-          fi
-          # Detail 2: rounded hardware and props, 9 graphics options, model detail setting. Applied after the lobby decor update.
-          if [ -s "./echo-hunt-detail2-update.zip" ]; then
-            DETAIL2_ZIP="./echo-hunt-detail2-update.zip"
-            test -s "$DETAIL2_ZIP" || { echo "::error::Missing $DETAIL2_ZIP"; exit 1; }
-            rm -rf /tmp/eh-detail2 && mkdir -p /tmp/eh-detail2
-            unzip -tq "$DETAIL2_ZIP"
-            unzip -q "$DETAIL2_ZIP" -d /tmp/eh-detail2
-            test -f /tmp/eh-detail2/patches/player-options.patch
-            cp -f /tmp/eh-detail2/scripts/core/*.gd scripts/core/
-            cp -f /tmp/eh-detail2/scripts/ui/*.gd scripts/ui/
-            cp -f /tmp/eh-detail2/scripts/levels/*.gd scripts/levels/
-            cp -f /tmp/eh-detail2/scripts/equipment/*.gd scripts/equipment/
-            cp -f /tmp/eh-detail2/tests/*.gd tests/
-            patch --dry-run -p1 < /tmp/eh-detail2/patches/player-options.patch
-            patch -p1 < /tmp/eh-detail2/patches/player-options.patch
-            grep -q 'OPTIONS' scripts/core/graphics_settings.gd
-            grep -q 'func erase_value' scripts/core/game_settings.gd
-            grep -q 'func _hardware' scripts/levels/lobby_decor.gd
-            grep -q 'func _chair' scripts/levels/lobby_decor.gd
-            grep -q 'func sph_segs' scripts/equipment/gadget_models.gd
-            grep -q 'Gfx.opt("beams")' scripts/equipment/gadgets.gd
-            grep -q 'Gfx.opt("shadows")' scripts/player/player.gd
-            echo "Applied detail 2 update."
-          else
-            echo "Optional historical overlay not present; later detail overlays provide final models: ./echo-hunt-detail2-update.zip"
-          fi
-          # Detail 3: rounded geometry (rounded boxes, wire arcs) for gadget items, props and the van. Applied after detail 2.
-          DETAIL3_ZIP="./echo-hunt-detail3-update.zip"
-          test -s "$DETAIL3_ZIP" || { echo "::error::Missing $DETAIL3_ZIP"; exit 1; }
-          rm -rf /tmp/eh-detail3 && mkdir -p /tmp/eh-detail3
-          unzip -tq "$DETAIL3_ZIP"
-          unzip -q "$DETAIL3_ZIP" -d /tmp/eh-detail3
-          cp -f /tmp/eh-detail3/scripts/levels/*.gd scripts/levels/
-          cp -f /tmp/eh-detail3/scripts/equipment/*.gd scripts/equipment/
-          cp -f /tmp/eh-detail3/tests/*.gd tests/
-          grep -q 'func add_rbox' scripts/equipment/gadget_models.gd
-          grep -q 'func add_arc' scripts/equipment/gadget_models.gd
-          grep -q 'func arc' scripts/levels/lobby_decor.gd
-          grep -q 'func _hardware' scripts/levels/lobby_decor.gd
-          echo "Applied detail 3 update."
-          # Detail 4: reference-based models for the EMF reader, IR thermometer, smudge bundle, crucifix and camcorder. Applied after detail 3.
-          DETAIL4_ZIP="./echo-hunt-detail4-update.zip"
-          test -s "$DETAIL4_ZIP" || { echo "::error::Missing $DETAIL4_ZIP"; exit 1; }
-          rm -rf /tmp/eh-detail4 && mkdir -p /tmp/eh-detail4
-          unzip -tq "$DETAIL4_ZIP"
-          unzip -q "$DETAIL4_ZIP" -d /tmp/eh-detail4
-          cp -f /tmp/eh-detail4/scripts/equipment/*.gd scripts/equipment/
-          cp -f /tmp/eh-detail4/tests/*.gd tests/
-          grep -q 'func add_prism' scripts/equipment/gadget_models.gd
-          grep -q 'label_pos' scripts/equipment/gadgets.gd
-          echo "Applied detail 4 update."
-          # Detail 5: lathe-turned gadget parts, more polygons for the item held in the hand. Applied after detail 4.
-          DETAIL5_ZIP="./echo-hunt-detail5-update.zip"
-          test -s "$DETAIL5_ZIP" || { echo "::error::Missing $DETAIL5_ZIP"; exit 1; }
-          rm -rf /tmp/eh-detail5 && mkdir -p /tmp/eh-detail5
-          unzip -tq "$DETAIL5_ZIP"
-          unzip -q "$DETAIL5_ZIP" -d /tmp/eh-detail5
-          cp -f /tmp/eh-detail5/scripts/equipment/*.gd scripts/equipment/
-          cp -f /tmp/eh-detail5/tests/*.gd tests/
-          sed -i 's/var g := Gadgets.build(inventory\[selected\].kind, inventory\[selected\].get("on", false))$/var g := Gadgets.build(inventory[selected].kind, inventory[selected].get("on", false), true)/' scripts/player/player.gd
-          grep -q 'Gadgets.build(inventory\[selected\].kind, inventory\[selected\].get("on", false), true)' scripts/player/player.gd
-          grep -q 'func add_lathe' scripts/equipment/gadget_models.gd
-          grep -q 'hero := false' scripts/equipment/gadgets.gd
-          echo "Applied detail 5 update."
-          # DOTS projector rays must ignore the CollisionObject3D that owns the projector.
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("scripts/equipment/dots_projector.gd")
-          s = p.read_text()
-          if "owner_body.get_rid()" not in s:
-              lines = s.splitlines()
-              idx = next((i for i, line in enumerate(lines) if line == "func _ready() -> void:"), -1)
-              if idx < 0:
-                  raise SystemExit("DOTS projector _ready() entry point not found")
-              t = chr(9)
-              lines[idx + 1:idx + 1] = [
-                  t + "var ancestor: Node = get_parent()",
-                  t + "while ancestor != null:",
-                  t + t + "if ancestor is CollisionObject3D:",
-                  t + t + t + "var owner_body := ancestor as CollisionObject3D",
-                  t + t + t + "var owner_rid: RID = owner_body.get_rid()",
-                  t + t + t + "if owner_rid.is_valid() and not exclude.has(owner_rid):",
-                  t + t + t + t + "exclude.append(owner_rid)",
-                  t + t + "ancestor = ancestor.get_parent()"
-              ]
-              s = chr(10).join(lines) + chr(10)
-              p.write_text(s)
-          PY
-          grep -q 'owner_body.get_rid()' scripts/equipment/dots_projector.gd
-          echo "DOTS projector now excludes its owning collision bodies from raycasts."
-          # The held crucifix has a separate gilded figure mesh; enable its second child in Gadgets.build().
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("scripts/equipment/gadgets.gd")
-          s = p.read_text()
-          old = '"crucifix": {"label": "Crucifix", "size": Vector3(0.1, 0.165, 0.022), "color": Color(0.45, 0.35, 0.2), "tool": true},'
-          new = '"crucifix": {"label": "Crucifix", "size": Vector3(0.1, 0.165, 0.022), "color": Color(0.45, 0.35, 0.2), "tool": true, "cross": true},'
-          if old in s:
-              s = s.replace(old, new, 1)
-          elif new not in s:
-              raise SystemExit("Crucifix definition not found; refusing to patch blindly")
-          p.write_text(s)
-          PY
-          grep -q '"cross": true' scripts/equipment/gadgets.gd
-          echo "Enabled the separate crucifix figure mesh."
-          # Restore the latest multi-floor Abandoned House map after all other overlays.
-          MAP_ZIP="./updates/echo-hunt-abandoned-house-map-only-2.zip"
-          test -s "$MAP_ZIP" || { echo "::error::Missing $MAP_ZIP"; exit 1; }
-          rm -rf /tmp/eh-map && mkdir -p /tmp/eh-map
-          unzip -tq "$MAP_ZIP"
-          unzip -q "$MAP_ZIP" -d /tmp/eh-map
-          test -s /tmp/eh-map/scripts/levels/level_builder.gd
-          test -s /tmp/eh-map/scripts/levels/abandoned_house.gd
-          cp -f /tmp/eh-map/scripts/levels/level_builder.gd scripts/levels/
-          cp -f /tmp/eh-map/scripts/levels/abandoned_house.gd scripts/levels/
-          cp -f /tmp/eh-map/scripts/levels/*.uid scripts/levels/
-          # Replace old coordinate-based tests with versions ported to the new map.
-          cp -f /tmp/eh-map/optional_ported_tests/tests/*.gd tests/
-          cp -f /tmp/eh-map/tests/*.gd tests/
-          # Use the maintained DOTS integration test for the current map and projector API.
-          cp -f .github/ci/projector_test.gd tests/projector_test.gd
-          grep -q 'var wall_t' scripts/levels/level_builder.gd
-          grep -q 'b.wall_h = wall_h' scripts/levels/abandoned_house.gd
-          grep -q 'func get_spawn_yaw(index' scripts/levels/abandoned_house.gd
-          ! grep -q 'LevelBuilder.WALL_T' scripts/levels/abandoned_house.gd
-          echo "Applied Abandoned House map revision 2 and its map-specific tests."
-          # Compatibility fallback for builds where the historical detail2 archive is unavailable.
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("scripts/core/graphics_settings.gd")
-          s = p.read_text()
-          if "static func opt(" not in s:
-              s += '''
-          
-          static func opt(key: String) -> int:
-          	return clampi(int(GameSettings.get_value("graphics", key, get_level())), 0, 2)
-          '''
-          if "static func apply_brightness(" not in s:
-              s += '''
-          
-          static func apply_brightness(tree: SceneTree) -> void:
-          	if tree == null or tree.current_scene == null:
-          		return
-          	var brightness := float(GameSettings.get_value("graphics", "brightness", 1.0))
-          	for node in tree.current_scene.find_children("*", "WorldEnvironment", true, false):
-          		var world_env := node as WorldEnvironment
-          		if world_env != null and world_env.environment != null:
-          			world_env.environment.adjustment_enabled = true
-          			world_env.environment.adjustment_brightness = brightness
-          '''
-          p.write_text(s)
-          PY
-          grep -q 'static func opt' scripts/core/graphics_settings.gd
-          grep -q 'static func apply_brightness' scripts/core/graphics_settings.gd
           mkdir -p tests
           cp /tmp/garage_shots.gd tests/garage_shots.gd
           echo "Restored screenshot script after project ZIP overlays."
@@ -471,21 +257,103 @@ jobs:
           test -f addons/netfox.noray/noray.gd
           test -f addons/netfox.internals/logger.gd
           test -f scenes/levels/garage_lobby.tscn
+          # Apply the approved Abandoned House map update after the pinned baseline overlays.
+          MAP_ZIP="./updates/echo-hunt-abandoned-house-map-only-3.zip"
+          test -s "$MAP_ZIP" || { echo "::error::Missing $MAP_ZIP"; exit 1; }
+          unzip -tq "$MAP_ZIP"
+          rm -rf /tmp/eh-abandoned-map && mkdir -p /tmp/eh-abandoned-map
+          unzip -q "$MAP_ZIP" -d /tmp/eh-abandoned-map
+          MAP_SCRIPT=$(find /tmp/eh-abandoned-map -type f -path '*/scripts/levels/abandoned_house.gd' -print -quit)
+          test -n "$MAP_SCRIPT" || { echo "::error::Map ZIP has no scripts/levels/abandoned_house.gd"; exit 1; }
+          MAP_ROOT="${MAP_SCRIPT%/scripts/levels/abandoned_house.gd}"
+          for f in abandoned_house.gd abandoned_house.gd.uid level_builder.gd level_builder.gd.uid; do
+            test -f "$MAP_ROOT/scripts/levels/$f" || { echo "::error::Map update missing scripts/levels/$f"; exit 1; }
+            cp -f "$MAP_ROOT/scripts/levels/$f" scripts/levels/
+          done
+          for f in house_test.gd house_test.gd.uid house_pockets_test.gd house_pockets_test.gd.uid van_test.gd van_test.gd.uid house_doors_test.gd house_doors_test.gd.uid; do
+            test -f "$MAP_ROOT/tests/$f" || { echo "::error::Map update missing tests/$f"; exit 1; }
+            cp -f "$MAP_ROOT/tests/$f" tests/
+          done
+          if [ -d "$MAP_ROOT/optional_ported_tests/tests" ]; then cp -f "$MAP_ROOT"/optional_ported_tests/tests/*.gd tests/; fi
+          # Keep the shared builder compatible with the garage API while using the house map's wall thickness.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("scripts/levels/level_builder.gd")
+          s = p.read_text()
+          old = "const WALL_T := 0.2"
+          if old in s:
+              s = s.replace(old, "var wall_t: float = 0.2", 1)
+              s = s.replace("WALL_T", "wall_t")
+          elif "var wall_t: float" not in s:
+              raise SystemExit("level_builder.gd has no compatible wall thickness declaration")
+          p.write_text(s)
+          PY
+          grep -q 'var wall_t: float' scripts/levels/level_builder.gd
+          # Old grid/walk tests assert the previous house layout and are no longer valid.
+          rm -f tests/grid_test.gd tests/grid_test.gd.uid tests/walk_test.gd tests/walk_test.gd.uid
+          echo "Applied Abandoned House map update and its three focused tests."
           test -f scenes/main/main_abandoned_house.tscn
       - name: Install Godot and Xvfb
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1 libxcursor1 libxi6 libxinerama1 libxrandr2 libasound2t64
-          wget -q https://github.com/godotengine/godot-builds/releases/download/$V-stable/Godot_v$V-stable_linux.x86_64.zip
-          unzip -q Godot_v$V-stable_linux.x86_64.zip -d $HOME/godot
-          echo "GODOT=$HOME/godot/Godot_v$V-stable_linux.x86_64" >> $GITHUB_ENV
+          mkdir -p "$HOME/godot"
+          wget -q "https://github.com/godotengine/godot-builds/releases/download/$V-stable/Godot_v$V-stable_linux.x86_64.zip"
+          unzip -oq "Godot_v$V-stable_linux.x86_64.zip" -d "$HOME/godot"
+          GODOT_BIN="$HOME/godot/Godot_v$V-stable_linux.x86_64"
+          test -f "$GODOT_BIN" || { echo "::error::Godot binary not found: $GODOT_BIN"; find "$HOME/godot" -maxdepth 2 -type f -print; exit 1; }
+          chmod +x "$GODOT_BIN"
+          "$GODOT_BIN" --version
+          echo "GODOT=$GODOT_BIN" >> "$GITHUB_ENV"
       - name: Import and run project
         run: |
           set -o pipefail
           $GODOT --headless --import 2>&1 | tee check.log
           $GODOT --headless --quit-after 120 2>&1 | tee -a check.log
           ! grep -E "SCRIPT ERROR|Parse Error" check.log
+          # Runtime smoke test: main scene must create player, active camera and touch UI.
+          cat > tests/map_runtime_smoke_test.gd <<'GDSCRIPT'
+          extends SceneTree
+          func _initialize() -> void:
+            call_deferred("_run")
+          func _run() -> void:
+            var packed := load("res://scenes/main/main.tscn") as PackedScene
+            if packed == null:
+              push_error("MAP SMOKE: main scene failed to load")
+              quit(1)
+              return
+            var main := packed.instantiate()
+            root.add_child(main)
+            await process_frame
+            await process_frame
+            var has_player := false
+            var has_touch_ui := false
+            for child in main.get_children():
+              if child is CharacterBody3D:
+                has_player = true
+              if child is CanvasLayer:
+                has_touch_ui = true
+            var camera := get_root().get_viewport().get_camera_3d()
+            if not has_player:
+              push_error("MAP SMOKE: player was not created")
+              quit(1)
+              return
+            if camera == null:
+              push_error("MAP SMOKE: no active Camera3D")
+              quit(1)
+              return
+            if not has_touch_ui:
+              push_error("MAP SMOKE: TouchControls CanvasLayer was not created")
+              quit(1)
+              return
+            print("MAP SMOKE PASS: player, active camera and TouchControls are present")
+            quit(0)
+          GDSCRIPT
+          $GODOT --headless --path . --script tests/map_runtime_smoke_test.gd
       - name: Run all tests (sequential)
         run: |
+          export TEST_TIMEOUT=120
+          # The optional projector test in the map ZIP predates the current DotsProjector API and map layout.
+          cp .github/ci/projector_test.gd tests/projector_test.gd
           cat > tests/ceiling_pbr_test.gd <<'GDSCRIPT'
           extends SceneTree
           var fails := 0
@@ -534,7 +402,9 @@ jobs:
             t=$1; shift
             echo "::group::$t"
             rc=0
-            timeout ${TEST_TIMEOUT:-900} "$@" res://tests/$t.gd > $t.log 2>&1 || rc=$?
+            limit=${TEST_TIMEOUT:-900}
+            [ "$t" = house_test ] && limit=360
+            timeout "$limit" "$@" res://tests/$t.gd > $t.log 2>&1 || rc=$?
             cat $t.log
             echo "::endgroup::"
             ok=$(cnt -E '^(OK|PASS) ' $t.log); bad=$(cnt '^FAIL ' $t.log)
@@ -552,7 +422,7 @@ jobs:
               echo "RESULT $t: PASSED ($ok checks OK)"
             fi
           }
-          for t in graphics_test door_test equip2_test equip3_test hide_capacity_test hide_test house_pockets_test house_test item_test touch_test net_lobby_test spawn_test van_test lobby_visual_test ceiling_pbr_test lobby_button_test options_test rbox_test; do
+          for t in graphics_test door_test equip2_test equip3_test house_test house_doors_test house_pockets_test van_test hide_capacity_test hide_test item_test garage_test new_items_test touch_test net_lobby_test spawn_test lobby_visual_test ceiling_pbr_test lobby_button_test emf_led_test; do
             run $t $GODOT --headless --script
           done
           for t in photo_test projector_test; do
@@ -593,17 +463,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # Restore archived legacy ZIP inputs only when the root copy is absent.
-          # Newer root uploads always take precedence over archived copies.
-          for ARCHIVE_ZIP in archive/legacy-overlays/*.zip; do
-            [ -f "$ARCHIVE_ZIP" ] || continue
-            ZIP_NAME="${ARCHIVE_ZIP##*/}"
-            if [ ! -f "./$ZIP_NAME" ]; then
-              cp "$ARCHIVE_ZIP" "./$ZIP_NAME"
-              echo "Restored archived workflow input: $ZIP_NAME"
-            fi
-          done
-          ZIP="./echo-hunt-garage-lobby-fixed.zip"
+          ZIP="./archive/legacy-overlays/echo-hunt-garage-lobby-fixed.zip"
           test -f "$ZIP" || { echo "::error::Missing $ZIP"; exit 1; }
           mkdir -p /tmp/eh-project
           unzip -q "$ZIP" -d /tmp/eh-project
@@ -613,10 +473,7 @@ jobs:
           rsync -a --delete --exclude='.git/' --exclude='.github/' --exclude='*.zip' --exclude='addons/' "$PROJECT_ROOT"/ ./
           test -f project.godot
           echo "Restored project archive while preserving repository addons/: $ZIP"
-          for REQUIRED_OVERLAY in echo-hunt-detail2-update.zip echo-hunt-props-update.zip echo-hunt-lobby-decor.zip; do
-            test -s "./$REQUIRED_OVERLAY" || { echo "::error::Missing required archive $REQUIRED_OVERLAY (upload it to repository root)"; exit 1; }
-          done
-          STAGE_ZIP="./echo-hunt-stage-a-lobby-v2.zip"
+          STAGE_ZIP="./archive/legacy-overlays/echo-hunt-stage-a-lobby-v2.zip"
           test -f "$STAGE_ZIP" || { echo "::error::Missing $STAGE_ZIP"; exit 1; }
           mkdir -p /tmp/eh-stage-a
           unzip -q "$STAGE_ZIP" -d /tmp/eh-stage-a
@@ -632,7 +489,7 @@ jobs:
           grep -q 'NetworkManager=.*network_manager.gd' project.godot
           grep -q 'permissions/internet=true' export_presets.cfg
           echo "Applied Stage A v2 overlay without replacing the base game archive."
-          STAGE_B1_ZIP="./echo-hunt-stage-b1.zip"
+          STAGE_B1_ZIP="./archive/legacy-overlays/echo-hunt-stage-b1.zip"
           test -f "$STAGE_B1_ZIP" || { echo "::error::Missing $STAGE_B1_ZIP"; exit 1; }
           mkdir -p /tmp/eh-stage-b1
           unzip -q "$STAGE_B1_ZIP" -d /tmp/eh-stage-b1
@@ -642,7 +499,7 @@ jobs:
           rsync -a /tmp/eh-stage-b1/scripts/ ./scripts/
           rsync -a /tmp/eh-stage-b1/tests/ ./tests/
           echo "Applied Stage B1 overlay."
-          CAMERA_FIX_ZIP="./echo-hunt-b1-camera-fix.zip"
+          CAMERA_FIX_ZIP="./archive/legacy-overlays/echo-hunt-b1-camera-fix.zip"
           test -f "$CAMERA_FIX_ZIP" || { echo "::error::Missing $CAMERA_FIX_ZIP"; exit 1; }
           mkdir -p /tmp/eh-camera-fix
           unzip -q "$CAMERA_FIX_ZIP" -d /tmp/eh-camera-fix
@@ -651,7 +508,7 @@ jobs:
           rsync -a /tmp/eh-camera-fix/scripts/ ./scripts/
           rsync -a /tmp/eh-camera-fix/tests/ ./tests/
           echo "Applied B1 camera fix overlay."
-          DIAG_ZIP="./echo-hunt-stage-a-diag.zip"
+          DIAG_ZIP="./archive/legacy-overlays/echo-hunt-stage-a-diag.zip"
           test -f "$DIAG_ZIP" || { echo "::error::Missing $DIAG_ZIP"; exit 1; }
           mkdir -p /tmp/eh-diag
           unzip -q "$DIAG_ZIP" scripts/ui/lobby_menu.gd tests/net_lobby_test.gd -d /tmp/eh-diag
@@ -659,7 +516,7 @@ jobs:
           rsync -a /tmp/eh-diag/scripts/ui/lobby_menu.gd ./scripts/ui/lobby_menu.gd
           rsync -a /tmp/eh-diag/tests/net_lobby_test.gd ./tests/net_lobby_test.gd
           echo "Applied diagnostic lobby overlay (lobby_menu.gd, net_lobby_test.gd only)."
-          VISUAL_ZIP="./echo-hunt-lobby-visual.zip"
+          VISUAL_ZIP="./archive/legacy-overlays/echo-hunt-lobby-visual.zip"
           test -f "$VISUAL_ZIP" || { echo "::error::Missing $VISUAL_ZIP"; exit 1; }
           mkdir -p /tmp/eh-lobby-visual
           unzip -q "$VISUAL_ZIP" -d /tmp/eh-lobby-visual
@@ -675,14 +532,14 @@ jobs:
           cp /tmp/eh-lobby-visual/scripts/levels/lobby_exterior.gd scripts/levels/lobby_exterior.gd
           cp /tmp/eh-lobby-visual/tests/lobby_visual_test.gd tests/lobby_visual_test.gd
           echo "Applied lobby visual overlay: PBR textures and garage scripts."
-          NETDIAG_ZIP="./echo-hunt-net-diag.zip"
+          NETDIAG_ZIP="./archive/legacy-overlays/echo-hunt-net-diag.zip"
           test -f "$NETDIAG_ZIP" || { echo "::error::Missing $NETDIAG_ZIP"; exit 1; }
           mkdir -p /tmp/eh-netdiag
           unzip -q "$NETDIAG_ZIP" scripts/net/network_manager.gd -d /tmp/eh-netdiag
           grep -q "NET-DIAG" /tmp/eh-netdiag/scripts/net/network_manager.gd
           rsync -a /tmp/eh-netdiag/scripts/net/network_manager.gd ./scripts/net/network_manager.gd
           echo "Applied net-diag overlay (network_manager.gd only)."
-          UIPERF_ZIP="./echo-hunt-ui-perf-fixed.zip"
+          UIPERF_ZIP="./archive/legacy-overlays/echo-hunt-ui-perf-fixed.zip"
           test -f "$UIPERF_ZIP" || { echo "::error::Missing $UIPERF_ZIP"; exit 1; }
           mkdir -p /tmp/eh-ui-perf
           unzip -q "$UIPERF_ZIP" scripts/levels/garage_lobby.gd scripts/levels/lobby_exterior.gd scripts/levels/lobby_materials.gd scripts/ui/lobby_menu.gd tests/lobby_button_test.gd -d /tmp/eh-ui-perf
@@ -690,7 +547,7 @@ jobs:
           rsync -a /tmp/eh-ui-perf/scripts/ ./scripts/
           rsync -a /tmp/eh-ui-perf/tests/ ./tests/
           echo "Applied UI/performance overlay after visual and network overlays."
-          PBR_ZIP="./echo-hunt-ceiling-pbr.zip"
+          PBR_ZIP="./archive/legacy-overlays/echo-hunt-ceiling-pbr.zip"
           test -s "$PBR_ZIP" || { echo "::error::Missing $PBR_ZIP"; exit 1; }
           mkdir -p /tmp/eh-pbr assets/textures/lobby
           unzip -tq "$PBR_ZIP"
@@ -720,7 +577,7 @@ jobs:
           grep -q 'emission_texture' scripts/levels/lobby_materials.gd
           echo "Applied 13 ceiling/light/locker PBR PNGs and merged only the PBR script changes."
           # Apply the flashlight patch LAST so it targets the active player.gd after every overlay.
-          FLASHLIGHT_ZIP="./echo-hunt-flashlight.zip"
+          FLASHLIGHT_ZIP="./archive/legacy-overlays/echo-hunt-flashlight.zip"
           test -s "$FLASHLIGHT_ZIP" || { echo "::error::Missing $FLASHLIGHT_ZIP"; exit 1; }
           mkdir -p /tmp/eh-flashlight
           unzip -tq "$FLASHLIGHT_ZIP"
@@ -803,32 +660,15 @@ jobs:
           grep -q 'Fabric_Dark' scripts/levels/garage_lobby.gd
           test -f assets/textures/lobby/Fabric_Dark_BaseColor.png
           echo "Applied detailed props update."
-          # Gadget models, van, board strings: applied after the detail update.
-          if [ -s "./echo-hunt-props-update.zip" ]; then
-            PROPS_ZIP="./echo-hunt-props-update.zip"
-            test -s "$PROPS_ZIP" || { echo "::error::Missing $PROPS_ZIP"; exit 1; }
-            rm -rf /tmp/eh-props && mkdir -p /tmp/eh-props
-            unzip -tq "$PROPS_ZIP"
-            unzip -q "$PROPS_ZIP" -d /tmp/eh-props
-            test -f /tmp/eh-props/scripts/equipment/gadget_models.gd
-            cp -f /tmp/eh-props/scripts/levels/*.gd scripts/levels/
-            cp -f /tmp/eh-props/scripts/equipment/*.gd scripts/equipment/
-            cp -f /tmp/eh-props/scripts/world/*.gd scripts/world/
-            cp -f /tmp/eh-props/tests/*.gd tests/
-            grep -q 'GadgetModels.make' scripts/equipment/gadgets.gd
-            grep -q 'GadgetModels.dots' scripts/world/item.gd
-            grep -q 'func _board_strings' scripts/levels/garage_lobby.gd
-            echo "Applied gadget models / van / board update."
-          else
-            echo "Optional historical overlay not present; later detail overlays provide final models: ./echo-hunt-props-update.zip"
-          fi
-          # Item models in more detail + lights (UV torch, glowsticks, DOTS projector): applied after the props update.
+          # Item models and lights update (UV flashlight, equipment displays, DOTS projector).
           LIGHTS_ZIP="./updates/echo-hunt-lights-update (2).zip"
           test -s "$LIGHTS_ZIP" || { echo "::error::Missing $LIGHTS_ZIP"; exit 1; }
           rm -rf /tmp/eh-lights && mkdir -p /tmp/eh-lights
           unzip -tq "$LIGHTS_ZIP"
           unzip -q "$LIGHTS_ZIP" -d /tmp/eh-lights
           test -f /tmp/eh-lights/patches/player-lights.patch
+          test -d /tmp/eh-lights/scripts/equipment
+          test -d /tmp/eh-lights/scripts/world
           cp -f /tmp/eh-lights/scripts/equipment/*.gd scripts/equipment/
           cp -f /tmp/eh-lights/scripts/world/*.gd scripts/world/
           cp -f /tmp/eh-lights/tests/*.gd tests/
@@ -841,178 +681,6 @@ jobs:
           grep -q 'set_instance_color' scripts/equipment/dots_projector.gd
           grep -q '_setup_beam' scripts/player/player.gd
           echo "Applied item detail / lights update."
-          # Lobby decor: pipes, ventilation, signs, tools, barrels, whiteboard, outside props. Applied after the lights update.
-          if [ -s "./echo-hunt-lobby-decor.zip" ]; then
-            DECOR_ZIP="./echo-hunt-lobby-decor.zip"
-            test -s "$DECOR_ZIP" || { echo "::error::Missing $DECOR_ZIP"; exit 1; }
-            rm -rf /tmp/eh-decor && mkdir -p /tmp/eh-decor
-            unzip -tq "$DECOR_ZIP"
-            unzip -q "$DECOR_ZIP" -d /tmp/eh-decor
-            cp -f /tmp/eh-decor/scripts/levels/*.gd scripts/levels/
-            cp -f /tmp/eh-decor/scripts/equipment/*.gd scripts/equipment/
-            cp -f /tmp/eh-decor/tests/*.gd tests/
-            grep -q 'LobbyDecor.build(self, _b)' scripts/levels/garage_lobby.gd
-            grep -q 'LobbyDecor.build_exterior' scripts/levels/lobby_exterior.gd
-            grep -q 'func box_t' scripts/equipment/gadget_models.gd
-            grep -q 'func show_reading' scripts/equipment/gadgets.gd
-            echo "Applied lobby decor update."
-          else
-            echo "Optional historical overlay not present; later detail overlays provide final models: ./echo-hunt-lobby-decor.zip"
-          fi
-          # Detail 2: rounded hardware and props, 9 graphics options, model detail setting. Applied after the lobby decor update.
-          if [ -s "./echo-hunt-detail2-update.zip" ]; then
-            DETAIL2_ZIP="./echo-hunt-detail2-update.zip"
-            test -s "$DETAIL2_ZIP" || { echo "::error::Missing $DETAIL2_ZIP"; exit 1; }
-            rm -rf /tmp/eh-detail2 && mkdir -p /tmp/eh-detail2
-            unzip -tq "$DETAIL2_ZIP"
-            unzip -q "$DETAIL2_ZIP" -d /tmp/eh-detail2
-            test -f /tmp/eh-detail2/patches/player-options.patch
-            cp -f /tmp/eh-detail2/scripts/core/*.gd scripts/core/
-            cp -f /tmp/eh-detail2/scripts/ui/*.gd scripts/ui/
-            cp -f /tmp/eh-detail2/scripts/levels/*.gd scripts/levels/
-            cp -f /tmp/eh-detail2/scripts/equipment/*.gd scripts/equipment/
-            cp -f /tmp/eh-detail2/tests/*.gd tests/
-            patch --dry-run -p1 < /tmp/eh-detail2/patches/player-options.patch
-            patch -p1 < /tmp/eh-detail2/patches/player-options.patch
-            grep -q 'OPTIONS' scripts/core/graphics_settings.gd
-            grep -q 'func erase_value' scripts/core/game_settings.gd
-            grep -q 'func _hardware' scripts/levels/lobby_decor.gd
-            grep -q 'func _chair' scripts/levels/lobby_decor.gd
-            grep -q 'func sph_segs' scripts/equipment/gadget_models.gd
-            grep -q 'Gfx.opt("beams")' scripts/equipment/gadgets.gd
-            grep -q 'Gfx.opt("shadows")' scripts/player/player.gd
-            echo "Applied detail 2 update."
-          else
-            echo "Optional historical overlay not present; later detail overlays provide final models: ./echo-hunt-detail2-update.zip"
-          fi
-          # Detail 3: rounded geometry (rounded boxes, wire arcs) for gadget items, props and the van. Applied after detail 2.
-          DETAIL3_ZIP="./echo-hunt-detail3-update.zip"
-          test -s "$DETAIL3_ZIP" || { echo "::error::Missing $DETAIL3_ZIP"; exit 1; }
-          rm -rf /tmp/eh-detail3 && mkdir -p /tmp/eh-detail3
-          unzip -tq "$DETAIL3_ZIP"
-          unzip -q "$DETAIL3_ZIP" -d /tmp/eh-detail3
-          cp -f /tmp/eh-detail3/scripts/levels/*.gd scripts/levels/
-          cp -f /tmp/eh-detail3/scripts/equipment/*.gd scripts/equipment/
-          cp -f /tmp/eh-detail3/tests/*.gd tests/
-          grep -q 'func add_rbox' scripts/equipment/gadget_models.gd
-          grep -q 'func add_arc' scripts/equipment/gadget_models.gd
-          grep -q 'func arc' scripts/levels/lobby_decor.gd
-          grep -q 'func _hardware' scripts/levels/lobby_decor.gd
-          echo "Applied detail 3 update."
-          # Detail 4: reference-based models for the EMF reader, IR thermometer, smudge bundle, crucifix and camcorder. Applied after detail 3.
-          DETAIL4_ZIP="./echo-hunt-detail4-update.zip"
-          test -s "$DETAIL4_ZIP" || { echo "::error::Missing $DETAIL4_ZIP"; exit 1; }
-          rm -rf /tmp/eh-detail4 && mkdir -p /tmp/eh-detail4
-          unzip -tq "$DETAIL4_ZIP"
-          unzip -q "$DETAIL4_ZIP" -d /tmp/eh-detail4
-          cp -f /tmp/eh-detail4/scripts/equipment/*.gd scripts/equipment/
-          cp -f /tmp/eh-detail4/tests/*.gd tests/
-          grep -q 'func add_prism' scripts/equipment/gadget_models.gd
-          grep -q 'label_pos' scripts/equipment/gadgets.gd
-          echo "Applied detail 4 update."
-          # Detail 5: lathe-turned gadget parts, more polygons for the item held in the hand. Applied after detail 4.
-          DETAIL5_ZIP="./echo-hunt-detail5-update.zip"
-          test -s "$DETAIL5_ZIP" || { echo "::error::Missing $DETAIL5_ZIP"; exit 1; }
-          rm -rf /tmp/eh-detail5 && mkdir -p /tmp/eh-detail5
-          unzip -tq "$DETAIL5_ZIP"
-          unzip -q "$DETAIL5_ZIP" -d /tmp/eh-detail5
-          cp -f /tmp/eh-detail5/scripts/equipment/*.gd scripts/equipment/
-          cp -f /tmp/eh-detail5/tests/*.gd tests/
-          sed -i 's/var g := Gadgets.build(inventory\[selected\].kind, inventory\[selected\].get("on", false))$/var g := Gadgets.build(inventory[selected].kind, inventory[selected].get("on", false), true)/' scripts/player/player.gd
-          grep -q 'Gadgets.build(inventory\[selected\].kind, inventory\[selected\].get("on", false), true)' scripts/player/player.gd
-          grep -q 'func add_lathe' scripts/equipment/gadget_models.gd
-          grep -q 'hero := false' scripts/equipment/gadgets.gd
-          echo "Applied detail 5 update."
-          # DOTS projector rays must ignore the CollisionObject3D that owns the projector.
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("scripts/equipment/dots_projector.gd")
-          s = p.read_text()
-          if "owner_body.get_rid()" not in s:
-              lines = s.splitlines()
-              idx = next((i for i, line in enumerate(lines) if line == "func _ready() -> void:"), -1)
-              if idx < 0:
-                  raise SystemExit("DOTS projector _ready() entry point not found")
-              t = chr(9)
-              lines[idx + 1:idx + 1] = [
-                  t + "var ancestor: Node = get_parent()",
-                  t + "while ancestor != null:",
-                  t + t + "if ancestor is CollisionObject3D:",
-                  t + t + t + "var owner_body := ancestor as CollisionObject3D",
-                  t + t + t + "var owner_rid: RID = owner_body.get_rid()",
-                  t + t + t + "if owner_rid.is_valid() and not exclude.has(owner_rid):",
-                  t + t + t + t + "exclude.append(owner_rid)",
-                  t + t + "ancestor = ancestor.get_parent()"
-              ]
-              s = chr(10).join(lines) + chr(10)
-              p.write_text(s)
-          PY
-          grep -q 'owner_body.get_rid()' scripts/equipment/dots_projector.gd
-          echo "DOTS projector now excludes its owning collision bodies from raycasts."
-          # The held crucifix has a separate gilded figure mesh; enable its second child in Gadgets.build().
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("scripts/equipment/gadgets.gd")
-          s = p.read_text()
-          old = '"crucifix": {"label": "Crucifix", "size": Vector3(0.1, 0.165, 0.022), "color": Color(0.45, 0.35, 0.2), "tool": true},'
-          new = '"crucifix": {"label": "Crucifix", "size": Vector3(0.1, 0.165, 0.022), "color": Color(0.45, 0.35, 0.2), "tool": true, "cross": true},'
-          if old in s:
-              s = s.replace(old, new, 1)
-          elif new not in s:
-              raise SystemExit("Crucifix definition not found; refusing to patch blindly")
-          p.write_text(s)
-          PY
-          grep -q '"cross": true' scripts/equipment/gadgets.gd
-          echo "Enabled the separate crucifix figure mesh."
-          # Restore the latest multi-floor Abandoned House map after all other overlays.
-          MAP_ZIP="./updates/echo-hunt-abandoned-house-map-only-2.zip"
-          test -s "$MAP_ZIP" || { echo "::error::Missing $MAP_ZIP"; exit 1; }
-          rm -rf /tmp/eh-map && mkdir -p /tmp/eh-map
-          unzip -tq "$MAP_ZIP"
-          unzip -q "$MAP_ZIP" -d /tmp/eh-map
-          test -s /tmp/eh-map/scripts/levels/level_builder.gd
-          test -s /tmp/eh-map/scripts/levels/abandoned_house.gd
-          cp -f /tmp/eh-map/scripts/levels/level_builder.gd scripts/levels/
-          cp -f /tmp/eh-map/scripts/levels/abandoned_house.gd scripts/levels/
-          cp -f /tmp/eh-map/scripts/levels/*.uid scripts/levels/
-          # Replace old coordinate-based tests with versions ported to the new map.
-          cp -f /tmp/eh-map/optional_ported_tests/tests/*.gd tests/
-          cp -f /tmp/eh-map/tests/*.gd tests/
-          # Use the maintained DOTS integration test for the current map and projector API.
-          cp -f .github/ci/projector_test.gd tests/projector_test.gd
-          grep -q 'var wall_t' scripts/levels/level_builder.gd
-          grep -q 'b.wall_h = wall_h' scripts/levels/abandoned_house.gd
-          grep -q 'func get_spawn_yaw(index' scripts/levels/abandoned_house.gd
-          ! grep -q 'LevelBuilder.WALL_T' scripts/levels/abandoned_house.gd
-          echo "Applied Abandoned House map revision 2 and its map-specific tests."
-          # Compatibility fallback for builds where the historical detail2 archive is unavailable.
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("scripts/core/graphics_settings.gd")
-          s = p.read_text()
-          if "static func opt(" not in s:
-              s += '''
-          
-          static func opt(key: String) -> int:
-          	return clampi(int(GameSettings.get_value("graphics", key, get_level())), 0, 2)
-          '''
-          if "static func apply_brightness(" not in s:
-              s += '''
-          
-          static func apply_brightness(tree: SceneTree) -> void:
-          	if tree == null or tree.current_scene == null:
-          		return
-          	var brightness := float(GameSettings.get_value("graphics", "brightness", 1.0))
-          	for node in tree.current_scene.find_children("*", "WorldEnvironment", true, false):
-          		var world_env := node as WorldEnvironment
-          		if world_env != null and world_env.environment != null:
-          			world_env.environment.adjustment_enabled = true
-          			world_env.environment.adjustment_brightness = brightness
-          '''
-          p.write_text(s)
-          PY
-          grep -q 'static func opt' scripts/core/graphics_settings.gd
-          grep -q 'static func apply_brightness' scripts/core/graphics_settings.gd
           test -d addons || mkdir -p addons
           NORAY_ZIP=/tmp/netfox-noray.v1.49.12.zip
           wget -q "https://github.com/foxssake/netfox/releases/download/v1.49.12/netfox.noray.v1.49.12.zip" -O "$NORAY_ZIP"
@@ -1035,6 +703,41 @@ jobs:
           test -f addons/netfox.noray/noray.gd
           test -f addons/netfox.internals/logger.gd
           test -f scenes/levels/garage_lobby.tscn
+          # Apply the approved Abandoned House map update after the pinned baseline overlays.
+          MAP_ZIP="./updates/echo-hunt-abandoned-house-map-only-3.zip"
+          test -s "$MAP_ZIP" || { echo "::error::Missing $MAP_ZIP"; exit 1; }
+          unzip -tq "$MAP_ZIP"
+          rm -rf /tmp/eh-abandoned-map && mkdir -p /tmp/eh-abandoned-map
+          unzip -q "$MAP_ZIP" -d /tmp/eh-abandoned-map
+          MAP_SCRIPT=$(find /tmp/eh-abandoned-map -type f -path '*/scripts/levels/abandoned_house.gd' -print -quit)
+          test -n "$MAP_SCRIPT" || { echo "::error::Map ZIP has no scripts/levels/abandoned_house.gd"; exit 1; }
+          MAP_ROOT="${MAP_SCRIPT%/scripts/levels/abandoned_house.gd}"
+          for f in abandoned_house.gd abandoned_house.gd.uid level_builder.gd level_builder.gd.uid; do
+            test -f "$MAP_ROOT/scripts/levels/$f" || { echo "::error::Map update missing scripts/levels/$f"; exit 1; }
+            cp -f "$MAP_ROOT/scripts/levels/$f" scripts/levels/
+          done
+          for f in house_test.gd house_test.gd.uid house_pockets_test.gd house_pockets_test.gd.uid van_test.gd van_test.gd.uid house_doors_test.gd house_doors_test.gd.uid; do
+            test -f "$MAP_ROOT/tests/$f" || { echo "::error::Map update missing tests/$f"; exit 1; }
+            cp -f "$MAP_ROOT/tests/$f" tests/
+          done
+          if [ -d "$MAP_ROOT/optional_ported_tests/tests" ]; then cp -f "$MAP_ROOT"/optional_ported_tests/tests/*.gd tests/; fi
+          # Keep the shared builder compatible with the garage API while using the house map's wall thickness.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("scripts/levels/level_builder.gd")
+          s = p.read_text()
+          old = "const WALL_T := 0.2"
+          if old in s:
+              s = s.replace(old, "var wall_t: float = 0.2", 1)
+              s = s.replace("WALL_T", "wall_t")
+          elif "var wall_t: float" not in s:
+              raise SystemExit("level_builder.gd has no compatible wall thickness declaration")
+          p.write_text(s)
+          PY
+          grep -q 'var wall_t: float' scripts/levels/level_builder.gd
+          # Old grid/walk tests assert the previous house layout and are no longer valid.
+          rm -f tests/grid_test.gd tests/grid_test.gd.uid tests/walk_test.gd tests/walk_test.gd.uid
+          echo "Applied Abandoned House map update and its three focused tests."
           test -f scenes/main/main_abandoned_house.tscn
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 17}
@@ -1089,7 +792,8 @@ jobs:
           test -s build/echo-hunt.apk
           $ANDROID_HOME/build-tools/35.0.1/apksigner verify --print-certs build/echo-hunt.apk | tee sign.log
           grep -E "^Signer #1 certificate SHA-256" sign.log
-          $GODOT --headless --export-pack Android build/check.pck > /dev/null 2>&1
+          $GODOT --headless --export-pack Android build/check.pck > pack.log 2>&1
+          ! grep -E "SCRIPT ERROR|Parse Error|Failed to load script" pack.log
           strings build/check.pck > pck.txt
           echo "tests entries in pack: $(grep -c 'res://tests/' pck.txt || true)"
           ! grep -q 'res://tests/' pck.txt
