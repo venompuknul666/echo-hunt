@@ -450,8 +450,8 @@ jobs:
           grep -q 'permissions/record_audio=true' export_presets.cfg || sed -i 's|^permissions/internet=true.*|&\npermissions/record_audio=true|' export_presets.cfg
           grep -q 'driver/enable_input=true' project.godot
           grep -q 'permissions/record_audio=true' export_presets.cfg
-          test -s scripts/world/truck.gd
-          echo "Applied truck update."
+          # The van model is built by garage_lobby.gd; this overlay does not ship scripts/world/truck.gd.
+          echo "Applied van/board overlay; kept microphone permission configuration."
       - name: Install Godot and Xvfb
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1 libxcursor1 libxi6 libxinerama1 libxrandr2 libasound2t64
