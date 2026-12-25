@@ -1057,8 +1057,8 @@ jobs:
           grep -q 'permissions/record_audio=true' export_presets.cfg || sed -i 's|^permissions/internet=true.*|&\npermissions/record_audio=true|' export_presets.cfg
           grep -q 'driver/enable_input=true' project.godot
           grep -q 'permissions/record_audio=true' export_presets.cfg
-          test -s scripts/world/truck.gd
-          echo "Applied truck update."
+          # Van geometry is generated in garage_lobby.gd; no separate truck.gd is part of this update.
+          echo "Applied van model update."
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 17}
       - name: Install Android SDK packages
