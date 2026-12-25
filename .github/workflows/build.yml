@@ -445,6 +445,13 @@ jobs:
           grep -q 'MissionBoard' scripts/levels/garage_lobby.gd
           grep -q 'UV_LENS' scripts/player/player.gd
           echo "Applied contract board update."
+          # Voice level meter for the truck's microphone screen (only loudness is sent, never the sound).
+          grep -q 'driver/enable_input=true' project.godot || printf '\n[audio]\n\ndriver/enable_input=true\n' >> project.godot
+          grep -q 'permissions/record_audio=true' export_presets.cfg || sed -i 's|^permissions/internet=true.*|&\npermissions/record_audio=true|' export_presets.cfg
+          grep -q 'driver/enable_input=true' project.godot
+          grep -q 'permissions/record_audio=true' export_presets.cfg
+          test -s scripts/world/truck.gd
+          echo "Applied truck update."
       - name: Install Godot and Xvfb
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1 libxcursor1 libxi6 libxinerama1 libxrandr2 libasound2t64
@@ -506,6 +513,8 @@ jobs:
           export TEST_TIMEOUT=300
           # The optional projector test in the map ZIP predates the current DotsProjector API and map layout.
           cp .github/ci/projector_test.gd tests/projector_test.gd
+          # The equipment hangs on the truck wall now, not on the old van counter.
+          sed -i 's|chk("projector rests on the counter".*|chk("projector hangs on the truck wall", item.freeze and item.global_position.y > 1.2 and item.global_position.y < 2.1)|' tests/projector_test.gd
           cat > tests/ceiling_pbr_test.gd <<'GDSCRIPT'
           extends SceneTree
           var fails := 0
@@ -1043,6 +1052,13 @@ jobs:
           grep -q 'MissionBoard' scripts/levels/garage_lobby.gd
           grep -q 'UV_LENS' scripts/player/player.gd
           echo "Applied contract board update."
+          # Voice level meter for the truck's microphone screen (only loudness is sent, never the sound).
+          grep -q 'driver/enable_input=true' project.godot || printf '\n[audio]\n\ndriver/enable_input=true\n' >> project.godot
+          grep -q 'permissions/record_audio=true' export_presets.cfg || sed -i 's|^permissions/internet=true.*|&\npermissions/record_audio=true|' export_presets.cfg
+          grep -q 'driver/enable_input=true' project.godot
+          grep -q 'permissions/record_audio=true' export_presets.cfg
+          test -s scripts/world/truck.gd
+          echo "Applied truck update."
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 17}
       - name: Install Android SDK packages
