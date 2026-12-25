@@ -431,7 +431,7 @@ jobs:
           echo "Applied Abandoned House map update and its three focused tests."
           test -f scenes/main/main_abandoned_house.tscn
           # Contract board, contracts started from it, thick sliders, UV beam from the lens.
-          BOARD_ZIP="./echo-hunt-board-update.zip"
+          BOARD_ZIP="./echo-hunt-board-update (1).zip"
           test -s "$BOARD_ZIP" || { echo "::error::Missing $BOARD_ZIP (upload it to repository root)"; exit 1; }
           unzip -tq "$BOARD_ZIP"
           rm -rf /tmp/eh-board && mkdir -p /tmp/eh-board
@@ -1038,7 +1038,7 @@ jobs:
           echo "Applied Abandoned House map update and its three focused tests."
           test -f scenes/main/main_abandoned_house.tscn
           # Contract board, contracts started from it, thick sliders, UV beam from the lens.
-          BOARD_ZIP="./echo-hunt-board-update.zip"
+          BOARD_ZIP="./echo-hunt-board-update (1).zip"
           test -s "$BOARD_ZIP" || { echo "::error::Missing $BOARD_ZIP (upload it to repository root)"; exit 1; }
           unzip -tq "$BOARD_ZIP"
           rm -rf /tmp/eh-board && mkdir -p /tmp/eh-board
